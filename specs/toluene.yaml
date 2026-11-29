@@ -1,0 +1,107 @@
+# [4-13C]-toluene in EBBA: the spec sheet (doc tab "Spec and engine", sheets 1-4) as data.
+# Every value the doc marks Missing or Check is listed under `assumptions:` at the bottom
+# and tagged "# ASSUMPTION" inline. A physics answer changes this file, not the code.
+name: toluene
+
+molecule:
+  # Spin order = qubit order in the simulator. Probe M is spin 0.
+  spins:
+    - {name: M,   type: C13}   # ring carbon 4, opposite the methyl
+    - {name: H4,  type: H}     # para, on M
+    - {name: H3,  type: H}     # meta
+    - {name: H5,  type: H}     # meta
+    - {name: H2,  type: H}     # ortho
+    - {name: H6,  type: H}     # ortho
+    - {name: HM1, type: H}     # methyl
+    - {name: HM2, type: H}
+    - {name: HM3, type: H}
+  geometry:
+    builder: aryl_methyl      # ring in the xy plane, M on +x, methyl on -x
+    cc: 1.39                  # Å, ring C-C          (Standard, Check)
+    ch: 1.08                  # Å, ring C-H          (Standard, Check)
+    c_cme: 1.51               # Å, ring C to methyl C (Standard, Check)
+    cme_h: 1.09               # Å, methyl C-H, tetrahedral (Standard, Check)
+    n_rotor: 12               # ASSUMPTION: methyl rotation = couplings averaged over 12 rotor angles
+  # How each unknown moves atoms. z_om sets the H2-H3 (and H6-H5) separation along x;
+  # only the four ortho/meta hydrogens move.
+  rules:
+    - param: z_om             # ASSUMPTION: z_om is an H-H distance and moves only these atoms
+      kind: set_distance
+      pair: [H2, H3]
+      axis: [1, 0, 0]
+      movers: {H2: -1, H6: -1, H3: 1, H5: 1}
+
+environment:
+  solvent: EBBA
+  field_axis: z               # Standard, by convention
+  order_matrix: diagonal      # ASSUMPTION: S = diag(S_xx, S_yy, -(S_xx+S_yy)) in the molecular frame
+  prefactor_scale: 1.0        # ASSUMPTION: D_ij formula of spec sheet 2 used as written, rad/s
+  gammas:                     # rad s^-1 T^-1, Standard
+    H: 267.52218744e6
+    C13: 67.2828284e6
+
+# Values of every unknown. Synthetic data are made at these; params not listed in fit.params stay fixed here.
+params:
+  z_om: 2.46                  # Å, reference value (From paper)
+  S_xx: 0.15                  # ASSUMPTION: order parameters Missing; plausible nematic values
+  S_yy: -0.03                 # ASSUMPTION
+
+protocol:
+  echo_type: tardis_exact
+  probe: M
+  poke_group: [HM1, HM2, HM3]
+  poke_angle: 1.5707963       # rad, ASSUMPTION: pi/2 (Missing)
+  poke_axis: x                # ASSUMPTION
+  c13_pulses: identity        # ASSUMPTION: the two 13C pi pulses around the poke cancel (Check)
+  kappa: 0.5                  # ASSUMPTION: TARDIS scaling of H_eff (Check)
+  hh_sign: 1                  # ASSUMPTION: sign of the H-H double-quantum term (Check)
+  w_hc: 1.0                   # ASSUMPTION: weight of the H-13C 2 Iz Sz term (Check)
+  field_spins: H              # ASSUMPTION: on-site field h acts on all hydrogens
+  t_c_ms: 0.5                 # ASSUMPTION: TARDIS-2 cycle time (Missing)
+  reversal: exact             # ASSUMPTION: reverse step is exactly -H_eff, no leftover terms (Check)
+  normalisation: trace        # ASSUMPTION: F = Tr[Sz V Sz V^dag] / Tr[Sz^2], so F(0) = 1 (Check)
+  times_ms: [0.67, 1.33, 2.0, 2.67, 3.33, 4.0]   # ASSUMPTION: ~6 points up to 4 ms (Missing)
+  datasets:                   # h = 3 phi / (2 pi t_c), one dataset per phase setting
+    - {name: d1, phi: 0.0}     # ASSUMPTION: phase values (Missing)
+    - {name: d2, phi: 0.3927}
+    - {name: d3, phi: 0.7854}
+    - {name: d4, phi: 1.1781}
+    - {name: d5, phi: 1.5708}
+
+data:
+  curves: ../data/toluene_synthetic.csv   # ASSUMPTION: synthetic at z_om = 2.46 until real curves exist
+  real_curves: ../data/toluene_curves.csv # step 4: digitised Figure 2 / S14
+  answer_key:                             # From paper
+    reference_z_om: [2.46, 0.01]
+    classical_fit_z_om: [2.47, 0.01]
+    short_dataset_z_om: [2.45, 0.02]
+    willow_z_om: [2.44, 0.04]
+
+fit:
+  params: [z_om, S_xx, S_yy]
+  init: {z_om: 2.40, S_xx: 0.12, S_yy: -0.036}   # deliberately wrong start
+  bounds:
+    z_om: [2.30, 2.60]
+    S_xx: [0.0, 0.5]
+    S_yy: [-0.25, 0.25]
+
+assumptions:
+  - {path: molecule.geometry.n_rotor, flag: Check, note: "Methyl rotation averaged by sampling 12 rotor angles; how the paper treats it is unknown."}
+  - {path: molecule.rules.0, flag: Check, note: "z_om taken as the H2-H3 distance; moving only H2, H3, H5, H6 along x."}
+  - {path: environment.order_matrix, flag: Check, note: "Two independent order parameters, diagonal in the molecular frame."}
+  - {path: environment.prefactor_scale, flag: Check, note: "Coupling formula and units (Hz vs rad/s, 2 pi factors)."}
+  - {path: params.S_xx, flag: Missing, note: "Paper's fitted order parameters not in the main text."}
+  - {path: params.S_yy, flag: Missing, note: "As above."}
+  - {path: protocol.poke_angle, flag: Missing, note: "Poke rotation angle."}
+  - {path: protocol.poke_axis, flag: Missing, note: "Poke rotation axis."}
+  - {path: protocol.c13_pulses, flag: Check, note: "What the two 13C pi pulses around the poke do."}
+  - {path: protocol.kappa, flag: Check, note: "TARDIS scaling factor of H_eff."}
+  - {path: protocol.hh_sign, flag: Check, note: "Sign of the H-H double-quantum term."}
+  - {path: protocol.w_hc, flag: Check, note: "Relative weight of the H-13C term."}
+  - {path: protocol.field_spins, flag: Check, note: "How the on-site field enters H_eff."}
+  - {path: protocol.t_c_ms, flag: Missing, note: "TARDIS-2 cycle time."}
+  - {path: protocol.reversal, flag: Check, note: "Exactness of the reverse step; leftover terms that make the no-poke echo sag are ignored."}
+  - {path: protocol.normalisation, flag: Check, note: "Readout normalisation."}
+  - {path: protocol.times_ms, flag: Missing, note: "Exact echo times per dataset."}
+  - {path: protocol.datasets, flag: Missing, note: "The 5 phase values phi."}
+  - {path: data.curves, flag: Missing, note: "Measured curves not yet extracted; synthetic data used."}
