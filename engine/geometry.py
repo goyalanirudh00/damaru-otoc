@@ -21,6 +21,7 @@ def _aryl_methyl(g: dict) -> dict[str, np.ndarray]:
     for k in range(1, 7):
         a = np.deg2rad(60.0 * (4 - k))
         u = np.array([np.cos(a), np.sin(a), 0.0])
+        atoms[f"C{k}"] = R * u
         if k == 4:
             atoms["M"] = R * u
         if k != 1:
@@ -28,7 +29,7 @@ def _aryl_methyl(g: dict) -> dict[str, np.ndarray]:
     cme = np.array([-(R + g["c_cme"]), 0.0, 0.0])
     tilt = np.deg2rad(180.0 - 109.4712206)          # H off the rotor axis (-x)
     K = g.get("n_rotor", 1)
-    phi0 = np.arange(K) * (2 * np.pi / 3) / K         # 3-fold symmetry: sample one third of a turn
+    phi0 = np.arange(K) * 2 * np.pi / K               # each H sweeps the full turn (fast rotation)
     for m in range(3):
         phi = phi0 + 2 * np.pi * m / 3
         d = np.stack([-np.cos(tilt) * np.ones(K),

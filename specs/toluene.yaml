@@ -21,7 +21,7 @@ molecule:
     ch: 1.08                  # Å, ring C-H          (Standard, Check)
     c_cme: 1.51               # Å, ring C to methyl C (Standard, Check)
     cme_h: 1.09               # Å, methyl C-H, tetrahedral (Standard, Check)
-    n_rotor: 12               # ASSUMPTION: methyl rotation = couplings averaged over 12 rotor angles
+    n_rotor: 12               # ASSUMPTION: methyl rotation = couplings averaged over 12 angles of a full turn
   # How each unknown moves atoms. z_om sets the H2-H3 (and H6-H5) separation along x;
   # only the four ortho/meta hydrogens move.
   rules:
@@ -85,6 +85,7 @@ fit:
     z_om: [2.30, 2.60]
     S_xx: [0.0, 0.5]
     S_yy: [-0.25, 0.25]
+  scan: {param: z_om, n: 13}   # coarse grid over z_om before the local fit
 
 assumptions:
   - {path: molecule.geometry.n_rotor, flag: Check, note: "Methyl rotation averaged by sampling 12 rotor angles; how the paper treats it is unknown."}
