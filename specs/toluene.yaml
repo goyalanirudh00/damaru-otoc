@@ -49,6 +49,7 @@ params:
 protocol:
   echo_type: tardis_exact
   probe: M
+  probe_op: x                 # ASSUMPTION: probe is transverse 13C magnetisation (Check)
   poke_group: [HM1, HM2, HM3]
   poke_angle: 1.5707963       # rad, ASSUMPTION: pi/2 (Missing)
   poke_axis: x                # ASSUMPTION
@@ -92,6 +93,7 @@ assumptions:
   - {path: environment.prefactor_scale, flag: Check, note: "Coupling formula and units (Hz vs rad/s, 2 pi factors)."}
   - {path: params.S_xx, flag: Missing, note: "Paper's fitted order parameters not in the main text."}
   - {path: params.S_yy, flag: Missing, note: "As above."}
+  - {path: protocol.probe_op, flag: Check, note: "Probe operator: transverse 13C (Sx). Sz commutes with H_eff, so it would show no echo decay."}
   - {path: protocol.poke_angle, flag: Missing, note: "Poke rotation angle."}
   - {path: protocol.poke_axis, flag: Missing, note: "Poke rotation axis."}
   - {path: protocol.c13_pulses, flag: Check, note: "What the two 13C pi pulses around the poke do."}

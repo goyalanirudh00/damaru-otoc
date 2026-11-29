@@ -1,0 +1,55 @@
+# 3-spin toy (build step 2): one 13C probe and two hydrogens, placeholder physics.
+# The hidden unknown is the H-H distance d_hh; poking Hb makes the echo at M drop.
+name: toy3
+
+molecule:
+  spins:
+    - {name: M,  type: C13}
+    - {name: Ha, type: H}
+    - {name: Hb, type: H}
+  geometry:
+    builder: explicit
+    positions:
+      M:  [0.0, -1.10, 0.0]
+      Ha: [-0.90, 0.0, 0.0]
+      Hb: [0.90, 0.0, 0.0]
+  rules:
+    - {param: d_hh, kind: set_distance, pair: [Ha, Hb], axis: [1, 0, 0], movers: {Ha: -1, Hb: 1}}
+
+environment:
+  order_matrix: diagonal
+  prefactor_scale: 1.0
+  gammas: {H: 267.52218744e6, C13: 67.2828284e6}
+
+params:
+  d_hh: 1.80
+  S_xx: 0.10
+  S_yy: -0.02
+
+protocol:
+  echo_type: tardis_exact
+  probe: M
+  probe_op: x
+  poke_group: [Hb]
+  poke_angle: 1.5707963
+  poke_axis: x
+  kappa: 0.5
+  hh_sign: 1
+  w_hc: 1.0
+  field_spins: H
+  t_c_ms: 0.5
+  times_ms: [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]
+  datasets:
+    - {name: d1, phi: 0.0}
+    - {name: d2, phi: 0.7854}
+
+data:
+  curves: ../data/toy3_synthetic.csv
+
+fit:
+  params: [d_hh]
+  init: {d_hh: 2.10}
+  bounds: {d_hh: [1.4, 2.6]}
+  scan: {param: d_hh, n: 25}   # coarse grid before the local fit
+
+assumptions: []
