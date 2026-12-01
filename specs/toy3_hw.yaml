@@ -1,0 +1,59 @@
+# Hardware toy: the 3-spin toy with its hydrogens 3.5 Å apart instead of 1.8 Å, sized for a real device.
+# At 1.8 Å the two hydrogens couple at about 2 kHz and the circuit needs ~100 ticks to follow them;
+# at 3.5 Å (~280 Hz) the echo still falls to ~0.6 by 1.5 ms, and 2 to 8 ticks of 0.25 ms keep every
+# point within 0.011 of the exact simulator. Placeholder physics, like toy3. Dataset d1 has no field,
+# so the circuit has no field gates.
+name: toy3_hw
+
+molecule:
+  spins:
+    - {name: M,  type: C13}
+    - {name: Ha, type: H}
+    - {name: Hb, type: H}
+  geometry:
+    builder: explicit
+    positions:
+      M:  [0.0, -1.10, 0.0]
+      Ha: [-0.90, 0.0, 0.0]
+      Hb: [0.90, 0.0, 0.0]
+  rules:
+    - {param: d_hh, kind: set_distance, pair: [Ha, Hb], axis: [1, 0, 0], movers: {Ha: -1, Hb: 1}}
+
+environment:
+  order_matrix: diagonal
+  prefactor_scale: 1.0
+  gammas: {H: 267.52218744e6, C13: 67.2828284e6}
+
+params:
+  d_hh: 3.5                   # the hidden distance a hardware run should recover
+  S_xx: 0.10
+  S_yy: -0.02
+
+protocol:
+  echo_type: tardis_exact     # tardis_circuit for the gate version
+  trotter_order: 2
+  trotter_dt_ms: 0.25         # 2, 4, 6, 8 ticks at the four echo times
+  probe: M
+  probe_op: x
+  poke_group: [Hb]
+  poke_angle: 1.5707963
+  poke_axis: x
+  kappa: 0.5
+  hh_sign: 1
+  w_hc: 1.0
+  field_spins: H
+  t_c_ms: 0.5
+  times_ms: [0.5, 1.0, 1.5, 2.0]
+  datasets:
+    - {name: d1, phi: 0.0}
+
+data:
+  curves: ../data/toy3_hw_synthetic.csv   # hardware results will go in toy3_hw_device.csv
+
+fit:
+  params: [d_hh]
+  init: {d_hh: 3.0}
+  bounds: {d_hh: [2.8, 4.2]}
+  scan: {param: d_hh, n: 15}
+
+assumptions: []
