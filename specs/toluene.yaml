@@ -47,7 +47,9 @@ params:
   S_yy: -0.03                 # ASSUMPTION
 
 protocol:
-  echo_type: tardis_exact
+  echo_type: tardis_exact     # or tardis_circuit: the same echo as Trotterised gates
+  trotter_order: 2            # circuit only: symmetric split
+  trotter_dt_ms: 0.025        # circuit only: 160 ticks at 4 ms keep every point within 0.001 of exact
   probe: M
   probe_op: x                 # ASSUMPTION: probe is transverse 13C magnetisation (Check)
   poke_group: [HM1, HM2, HM3]

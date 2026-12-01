@@ -20,7 +20,8 @@ KNOWN = {
     "environment": {"solvent", "field_axis", "order_matrix", "prefactor_scale", "gammas"},
     "protocol": {"echo_type", "probe", "probe_op", "poke_group", "poke_angle", "poke_axis",
                  "c13_pulses", "kappa", "hh_sign", "w_hc", "field_spins", "t_c_ms",
-                 "reversal", "normalisation", "times_ms", "datasets"},
+                 "reversal", "normalisation", "times_ms", "datasets",
+                 "trotter_dt_ms", "trotter_order"},             # circuit plug-in only
     "fit": {"params", "init", "bounds", "scan"},
 }
 KNOWN_DATASET = {"name", "phi", "times_ms"}
@@ -30,7 +31,8 @@ KNOWN_DATASET = {"name", "phi", "times_ms"}
 IMPLEMENTED = {
     ("environment", "field_axis"): {"z"},
     ("environment", "order_matrix"): {"diagonal"},
-    ("protocol", "echo_type"): {"tardis_exact"},
+    ("protocol", "echo_type"): {"tardis_exact", "tardis_circuit"},
+    ("protocol", "trotter_order"): {1, 2},
     ("protocol", "probe_op"): {"x", "y", "z"},
     ("protocol", "poke_axis"): {"x", "y", "z"},
     ("protocol", "c13_pulses"): {"identity"},
