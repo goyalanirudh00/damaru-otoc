@@ -28,8 +28,18 @@ class FitResult:
 
 
 def with_times(protocol: dict, data: dict) -> dict:
-    """Protocol copy whose datasets carry the data's echo times (datasets absent from data are dropped)."""
-    ds = [{**d, "times_ms": data[d["name"]][0]} for d in protocol["datasets"] if d["name"] in data]
+    """Protocol copy whose datasets carry the data's echo times.
+
+    The data's dataset names must match the spec's exactly, both ways: a partial match would
+    otherwise fit some datasets and silently ignore the rest.
+    """
+    in_spec = [d["name"] for d in protocol["datasets"]]
+    missing = [n for n in in_spec if n not in data]
+    extra = sorted(set(data) - set(in_spec))
+    if missing or extra:
+        raise ValueError("data and spec datasets differ: "
+                         f"in spec but not data: {missing or 'none'}; in data but not spec: {extra or 'none'}")
+    ds = [{**d, "times_ms": data[d["name"]][0]} for d in protocol["datasets"]]
     return {**protocol, "datasets": ds}
 
 

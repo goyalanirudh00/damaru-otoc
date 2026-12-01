@@ -21,6 +21,11 @@ def main():
     ap.add_argument("--out", help="defaults to the spec's data.curves")
     a = ap.parse_args()
     spec = load_spec(a.spec)
+    path = Path(a.out or spec["data"]["curves"]).resolve()
+    real = spec["data"].get("real_curves")
+    if "synthetic" not in path.name or (real and path == Path(real).resolve()):
+        sys.exit(f"refusing to write synthetic curves to {path}: the file name must contain "
+                 "'synthetic' and must not be the spec's real_curves (it may hold measured data)")
     curves = predict(spec, {})
     rng = np.random.default_rng(a.seed)
     t = np.asarray(spec["protocol"]["times_ms"], dtype=float)
@@ -28,7 +33,6 @@ def main():
     for d in spec["protocol"]["datasets"]:
         tt = np.asarray(d.get("times_ms", t), dtype=float)
         out[d["name"]] = (tt, curves[d["name"]] + a.noise * rng.standard_normal(len(tt)))
-    path = a.out or spec["data"]["curves"]
     write_curves(path, out)
     print(f"wrote {path} at {', '.join(f'{k}={spec['params'][k]}' for k in spec['fit']['params'])}, noise={a.noise}")
 

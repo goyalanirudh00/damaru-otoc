@@ -14,6 +14,45 @@ REQUIRED = {
     "fit": ["params", "init", "bounds"],
 }
 
+# Every key the engine understands, per section. Anything else is a typo or an unbuilt
+# option, and would otherwise be ignored while the engine quietly used a default.
+KNOWN = {
+    "environment": {"solvent", "field_axis", "order_matrix", "prefactor_scale", "gammas"},
+    "protocol": {"echo_type", "probe", "probe_op", "poke_group", "poke_angle", "poke_axis",
+                 "c13_pulses", "kappa", "hh_sign", "w_hc", "field_spins", "t_c_ms",
+                 "reversal", "normalisation", "times_ms", "datasets"},
+    "fit": {"params", "init", "bounds", "scan"},
+}
+KNOWN_DATASET = {"name", "phi", "times_ms"}
+
+# Settings with only one behaviour built so far. Any other value must fail, not be ignored:
+# a physics answer that needs a different value needs code before the spec can say it.
+IMPLEMENTED = {
+    ("environment", "field_axis"): {"z"},
+    ("environment", "order_matrix"): {"diagonal"},
+    ("protocol", "echo_type"): {"tardis_exact"},
+    ("protocol", "probe_op"): {"x", "y", "z"},
+    ("protocol", "poke_axis"): {"x", "y", "z"},
+    ("protocol", "c13_pulses"): {"identity"},
+    ("protocol", "reversal"): {"exact"},
+    ("protocol", "normalisation"): {"trace"},
+}
+
+
+def _check_keys(name: str, spec: dict) -> None:
+    for section, allowed in KNOWN.items():
+        unknown = set(spec[section]) - allowed
+        if unknown:
+            raise ValueError(f"{name}: unknown key(s) in '{section}': {', '.join(sorted(unknown))}")
+    for ds in spec["protocol"]["datasets"]:
+        unknown = set(ds) - KNOWN_DATASET
+        if unknown:
+            raise ValueError(f"{name}: unknown key(s) in dataset '{ds.get('name')}': {', '.join(sorted(unknown))}")
+    for (section, key), allowed in IMPLEMENTED.items():
+        if key in spec[section] and spec[section][key] not in allowed:
+            raise ValueError(f"{name}: {section}.{key} = {spec[section][key]!r} is not implemented "
+                             f"(the engine only does {', '.join(map(repr, sorted(allowed)))})")
+
 
 def get_path(spec: dict, path: str):
     """Resolve a dotted path like 'protocol.kappa' or 'molecule.rules.0'."""
@@ -32,6 +71,7 @@ def load_spec(path) -> dict:
         for k in keys:
             if k not in spec[section]:
                 raise ValueError(f"{path.name}: missing '{section}.{k}'")
+    _check_keys(path.name, spec)
     for a in spec.get("assumptions", []):
         try:
             get_path(spec, a["path"])

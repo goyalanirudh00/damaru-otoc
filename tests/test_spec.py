@@ -1,5 +1,8 @@
+import subprocess
+import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from engine.spec import get_path, load_spec
@@ -30,3 +33,40 @@ def test_bad_assumption_path_is_rejected(tmp_path):
     p.write_text(text)
     with pytest.raises(ValueError, match="no_such_key"):
         load_spec(p)
+
+
+@pytest.mark.parametrize("old, new, match", [
+    ("c13_pulses: identity", "c13_pulses: inverts", "c13_pulses"),
+    ("reversal: exact", "reversal: approximate", "reversal"),
+    ("normalisation: trace", "normalisation: none", "normalisation"),
+    ("  w_hc: 1.0", "  w_HC: 1.0", "w_HC"),
+    ("    - {name: d2, phi: 0.3927}", "    - {name: d2, phi: 0.3927, tims_ms: [1.0]}", "tims_ms"),
+])
+def test_unbuilt_values_and_unknown_keys_are_rejected(tmp_path, old, new, match):
+    text = (SPECS / "toluene.yaml").read_text()
+    assert old in text
+    p = tmp_path / "bad.yaml"
+    p.write_text(text.replace(old, new).replace("../data/", str(SPECS.parent / "data") + "/"))
+    with pytest.raises(ValueError, match=match):
+        load_spec(p)
+
+
+def test_dataset_names_must_match_both_ways():
+    from engine.fit import with_times
+    spec = load_spec(SPECS / "toy3.yaml")
+    t = (np.array([1.0]), np.array([0.9]))
+    with_times(spec["protocol"], {"d1": t, "d2": t})                     # exact match is fine
+    with pytest.raises(ValueError, match="in spec but not data: \\['d2'\\]"):
+        with_times(spec["protocol"], {"d1": t})
+    with pytest.raises(ValueError, match="in data but not spec: \\['D3'\\]"):
+        with_times(spec["protocol"], {"d1": t, "d2": t, "D3": t})
+
+
+@pytest.mark.parametrize("out", ["toluene_curves.csv", "measured.csv"])
+def test_make_synthetic_refuses_non_synthetic_targets(tmp_path, out):
+    target = tmp_path / out
+    target.write_text("dataset,t_ms,signal\nd1,1,0.5\n")
+    r = subprocess.run([sys.executable, str(SPECS.parent / "scripts" / "make_synthetic.py"),
+                        str(SPECS / "toy3.yaml"), "--out", str(target)], capture_output=True, text=True)
+    assert r.returncode != 0 and "refusing" in r.stderr
+    assert target.read_text() == "dataset,t_ms,signal\nd1,1,0.5\n"        # untouched
