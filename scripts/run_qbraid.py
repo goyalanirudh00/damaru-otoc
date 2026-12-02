@@ -35,6 +35,7 @@ from engine.geometry import build_geometry  # noqa: E402
 from engine.spec import load_spec  # noqa: E402
 
 MODES = ("block", "trotter")
+DISPLAY = {"toy3_hw": "3-spin toy", "acetylene_hw": "Acetylene (3 spins)"}   # plot titles
 BASIS = ["cx", "rz", "sx", "x"]
 
 
@@ -61,8 +62,11 @@ def build(spec, D, spins, modes=MODES, times=None):
     return out
 
 
-def paths(device, noise=None):
-    tag = device.replace("/", "_").replace(":", "_") + (f"_{noise}" if noise else "")
+def paths(device, noise=None, spec_name="toy3_hw", native=False):
+    """File names per run. The first molecule, toy3_hw, keeps its original names; any other spec
+    is prefixed with its name, so runs of different molecules never share a job file."""
+    tag = ("" if spec_name == "toy3_hw" else f"{spec_name}_") + device.replace("/", "_").replace(":", "_") \
+        + (f"_{noise}" if noise else "") + ("_native" if native else "")
     return ROOT / "data" / f"qbraid_{tag}_jobs.json", ROOT / "data" / f"qbraid_{tag}_counts.json", tag
 
 
@@ -80,6 +84,27 @@ def program(qc) -> str:
     same "do nothing" echo at every time)."""
     from qiskit import qasm3
     return "".join(qasm3.dumps(qc).split())
+
+
+def native_qasm(qc) -> str:
+    """The circuit in IonQ's native gates (gpi, gpi2, zz), which IonQ runs as written."""
+    from engine.echo import ionq_native as nat
+    body = qc.remove_final_measurements(inplace=False)
+    return nat.to_qasm3(nat.to_native(nat.to_native_basis(body)), qc.num_qubits)
+
+
+def check_native(circs) -> None:
+    """Every native translation must give the carbon the same reading as its circuit."""
+    from qiskit.quantum_info import Statevector
+    from engine.echo import ionq_native as nat
+    for k, qc in circs:
+        body = qc.remove_final_measurements(inplace=False)
+        psi = nat.native_unitary(nat.to_native(nat.to_native_basis(body)), qc.num_qubits)[:, 0]
+        p_nat = float(np.sum(np.abs(psi.reshape((2,) * qc.num_qubits)[..., 0]) ** 2))
+        p_orig = Statevector(body).probabilities([0])[0]
+        if abs(p_nat - p_orig) > 1e-9:
+            sys.exit(f"native translation differs for {k}: {p_nat} vs {p_orig}")
+    print(f"  native gates: all {len(circs)} translations give the same carbon reading")
 
 
 def local_counts(qc, shots, rng):
@@ -112,9 +137,12 @@ def probe_counts(counts, device="local"):
 def cmd_submit(a):
     spec, D, spins = setup(a.spec)
     circs = build(spec, D, spins, a.modes, a.times)
-    jobs_path, counts_path, tag = paths(a.device, a.noise_model)
-    print(f"device {a.device}" + (f", noise model {a.noise_model}" if a.noise_model else "") + ":")
+    jobs_path, counts_path, tag = paths(a.device, a.noise_model, spec["name"], a.native)
+    print(f"{spec['name']} on {a.device}" + (f", noise model {a.noise_model}" if a.noise_model else "")
+          + (", IonQ native gates" if a.native else "") + ":")
     summary(circs, a.shots)
+    if a.native:
+        check_native(circs)
     if a.device == "local":
         rng = np.random.default_rng(a.seed)
         counts = [{"key": k, "counts": local_counts(qc, a.shots, rng)} for k, qc in circs]
@@ -133,7 +161,7 @@ def cmd_submit(a):
     for k, qc in circs:
         if json.dumps(k, sort_keys=True) in done:
             continue
-        prog = program(qc)
+        prog = native_qasm(qc) if a.native else program(qc)
         if prog in by_program:                      # an identical circuit already has a job
             sub["jobs"].append({"key": k, "job": by_program[prog], "program": prog})
             reuse += 1
@@ -153,7 +181,7 @@ def cmd_submit(a):
     for k, qc, prog in todo:
         if prog not in by_program:
             try:
-                by_program[prog] = device.run(qc, shots=a.shots, **extra).id
+                by_program[prog] = device.run(prog if a.native else qc, shots=a.shots, **extra).id
             except Exception as e:                              # e.g. a daily quota: keep what went through
                 print(f"stopped after {sent} new jobs: {e}")
                 break
@@ -165,7 +193,7 @@ def cmd_submit(a):
 
 
 def cmd_collect(a):
-    jobs_path, counts_path, _ = paths(a.device, a.noise_model)
+    jobs_path, counts_path, _ = paths(a.device, a.noise_model, load_spec(a.spec)["name"], a.native)
     sub = json.loads(jobs_path.read_text())
     done = {json.dumps(c["key"], sort_keys=True): c for c in json.loads(counts_path.read_text())} if counts_path.exists() else {}
     from qbraid.runtime import QbraidProvider
@@ -180,15 +208,36 @@ def cmd_collect(a):
         if not job.is_terminal_state():
             waiting += 1
             continue
-        done[key] = {"key": r["key"], "counts": probe_counts(job.result().data.get_counts(), sub["device"])}
+        raw = job.result().data.get_counts()
+        done[key] = {"key": r["key"], "counts": probe_counts(raw, sub["device"]), "raw": raw}
     counts_path.write_text(json.dumps(list(done.values()), indent=1))
     print(f"{len(done)} of {len(sub['jobs'])} results saved to {counts_path.relative_to(ROOT)}; {waiting} still queued or running")
 
 
-def curves(device, noise=None):
+def check_bit_order(rows) -> None:
+    """Block mode's no-poke circuits have no two-qubit gates, so every qubit should read back its
+    start state. The most common bitstring must then be Hb, Ha, carbon from left to right; anything
+    else means the carbon is not the rightmost character on this device, and the fit stops."""
+    seen = 0
+    for r in rows:
+        k, raw = r["key"], r.get("raw")
+        if k["mode"] != "block" or k["poke"] or not raw or all(len(b) == 1 for b in raw):
+            continue
+        i = k["i"] % 4
+        want = f"{i & 1}{(i >> 1) & 1}{0 if k['sign'] > 0 else 1}"
+        got = max(raw, key=raw.get)
+        if got != want:
+            sys.exit(f"bit order check failed for start {k}: most common {got}, expected {want}")
+        seen += 1
+    if seen:
+        print(f"  bit order: all {seen} no-poke block results read back their start state, carbon rightmost")
+
+
+def curves(device, noise=None, spec_name="toy3_hw", native=False):
     """{mode: (t, corrected, raw, nopoke)} from saved counts."""
-    _, counts_path, _ = paths(device, noise)
+    _, counts_path, _ = paths(device, noise, spec_name, native)
     rows = json.loads(counts_path.read_text())
+    check_bit_order(rows)
     out = {}
     for mode in MODES:
         ts = sorted({r["key"]["t_ms"] for r in rows if r["key"]["mode"] == mode})
@@ -217,8 +266,8 @@ def cmd_fit(a):
     from engine.echo import tardis_exact as ex
     from engine.fit import fit
     spec, D, spins = setup(a.spec)
-    _, _, tag = paths(a.device, a.noise_model)
-    cs = curves(a.device, a.noise_model)
+    _, _, tag = paths(a.device, a.noise_model, spec["name"], a.native)
+    cs = curves(a.device, a.noise_model, spec["name"], a.native)
     name = spec["protocol"]["datasets"][0]["name"]
     truth = spec["params"][spec["fit"]["params"][0]]
     tt = np.linspace(0, max(spec["protocol"]["times_ms"]) * 1.1, 120)
@@ -229,7 +278,8 @@ def cmd_fit(a):
         if mode not in cs:
             continue
         t, corr, raw, nop = cs[mode]
-        path = ROOT / "data" / f"toy3_hw_device_{tag}_{mode}.csv"
+        path = ROOT / "data" / (f"toy3_hw_device_{tag}_{mode}.csv" if spec["name"] == "toy3_hw"
+                                else f"{spec['name']}_device_{tag.removeprefix(spec['name'] + '_')}_{mode}.csv")
         with open(path, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["dataset", "t_ms", "signal", "raw", "nopoke"])
@@ -244,7 +294,7 @@ def cmd_fit(a):
     ax.set_ylim(0, 1.1)
     ax.set_xlabel("echo time (ms)")
     ax.set_ylabel("echo signal at the carbon")
-    ax.set_title(f"3-spin toy on {a.device}" + (f" ({a.noise_model} noise)" if a.noise_model else "")
+    ax.set_title(f"{DISPLAY.get(spec['name'], spec['name'])} on {a.device}" + (f" ({a.noise_model} noise)" if a.noise_model else "")
                  + f": hidden distance {truth} Å", loc="left")
     ax.legend(frameon=False, fontsize=9, loc="lower left")
     out = ROOT / "plots" / f"qbraid_{tag}.png"
@@ -270,6 +320,7 @@ def main():
     ap.add_argument("--noise-model", help="simulator noise model, e.g. forte-1 on ionq:ionq:sim:simulator")
     ap.add_argument("--modes", nargs="+", default=list(MODES), choices=MODES, help="which echo builds to submit")
     ap.add_argument("--times", nargs="+", type=float, help="echo times in ms (default: all in the spec)")
+    ap.add_argument("--native", action="store_true", help="send circuits in IonQ native gates (gpi, gpi2, zz)")
     a = ap.parse_args()
     {"submit": cmd_submit, "collect": cmd_collect, "fit": cmd_fit, "devices": cmd_devices}[a.cmd](a)
 

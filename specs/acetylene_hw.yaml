@@ -1,0 +1,71 @@
+# Hardware molecule: acetylene with one 13C label, H1-13C≡C-H2, sized for a real quantum device.
+# The unlabelled carbon has no nuclear spin, so the molecule is a 3-spin system: the 13C probe and
+# two hydrogens 3.33 Å apart. Unlike toy3_hw, the echo uses the paper's TARDIS-2 settings (the same
+# kappa, sign, 2/9 weight and J term as specs/toluene.yaml). The run is a quantum simulation of this
+# molecule's spins, not a measurement of a sample: the device must give back the H-H distance put in.
+name: acetylene_hw
+
+molecule:
+  spins:
+    - {name: M,  type: C13}   # the labelled carbon, bonded to H1
+    - {name: H1, type: H}     # bonded to M
+    - {name: H2, type: H}     # on the far end, poked
+  geometry:
+    builder: explicit         # linear molecule along x; standard bond lengths (Check)
+    positions:
+      H1: [0.0, 0.0, 0.0]
+      M:  [1.063, 0.0, 0.0]   # C-H 1.063 Å
+      H2: [3.329, 0.0, 0.0]   # C≡C 1.203 Å, C-H 1.063 Å
+  rules:
+    # d_hh moves both hydrogens along the axis, so both C-H bonds change; the C≡C bond stays fixed.
+    - {param: d_hh, kind: set_distance, pair: [H1, H2], axis: [1, 0, 0], movers: {H1: -1, H2: 1}}
+
+environment:
+  order_matrix: diagonal      # a linear molecule aligns along its axis: S_yy = S_zz = -S_xx / 2
+  prefactor_scale: 1.0
+  gammas: {H: 267.52218744e6, C13: 67.2828284e6}
+
+params:
+  d_hh: 3.329                 # Å, the distance a hardware run should give back
+  S_xx: 0.07                  # ASSUMPTION: alignment strength, chosen so the echo dips clearly by 2 ms (Missing)
+  S_yy: -0.035                # = -S_xx / 2 for a linear molecule
+
+protocol:
+  echo_type: tardis_exact     # tardis_circuit for the gate version
+  trotter_order: 2
+  trotter_dt_ms: 0.25         # 2, 4, 6, 8 ticks at the four echo times: at most 128 two-qubit gates
+  probe: M
+  probe_op: x
+  poke_group: [H2]
+  poke_angle: 1.5707963       # ASSUMPTION: a 90° turn of the far hydrogen about x, our choice (Missing)
+  poke_axis: x
+  c13_pulses: identity
+  kappa: 0.5                  # as specs/toluene.yaml (paper, Eq. S30)
+  hh_sign: -1
+  w_hc: 0.2222222
+  j_hc_hz:
+    H1: 249                   # ASSUMPTION: one-bond 13C-H coupling of acetylene, literature value (Check)
+    H2: 49                    # ASSUMPTION: two-bond coupling across the triple bond, literature value (Check)
+  field_spins: H
+  t_c_ms: 0.5
+  reversal: exact
+  normalisation: trace
+  times_ms: [0.5, 1.0, 1.5, 2.0]
+  datasets:
+    - {name: d1, phi: 0.0}
+
+data:
+  curves: ../data/acetylene_hw_synthetic.csv   # device results go in acetylene_hw_device_*.csv
+
+fit:
+  params: [d_hh]
+  init: {d_hh: 3.0}
+  bounds: {d_hh: [2.9, 3.8]}
+  scan: {param: d_hh, n: 19}
+
+assumptions:
+  - {path: molecule.geometry, flag: Check, note: "Standard acetylene bond lengths (C-H 1.063 Å, C≡C 1.203 Å)."}
+  - {path: params.S_xx, flag: Missing, note: "How strongly a liquid crystal would align acetylene; 0.07 is chosen so the echo dips clearly. The fit holds it fixed."}
+  - {path: protocol.poke_angle, flag: Missing, note: "The poke is our choice: a 90° turn of the far hydrogen. The paper's poke is built for toluene's methyl group."}
+  - {path: protocol.j_hc_hz, flag: Check, note: "13C-H J couplings of acetylene from the literature, about 249 Hz (one bond) and 49 Hz (two bonds); not checked against a source in this repo."}
+  - {path: protocol.reversal, flag: Check, note: "Exact reverse, as in the paper's simplified model."}
