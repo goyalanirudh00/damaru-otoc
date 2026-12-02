@@ -2,7 +2,7 @@
 
     python scripts/run_toluene.py [--data PATH] [--tag NAME]
 
-Defaults to the spec's data.curves (synthetic until step 4).
+Defaults to the spec's data.curves: the paper's measured curves.
 """
 import argparse
 import sys
@@ -24,10 +24,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", default=str(ROOT / "specs" / "toluene.yaml"))
     ap.add_argument("--data", help="curves CSV; defaults to the spec's data.curves")
-    ap.add_argument("--tag", default="synthetic", help="suffix for plot file names")
+    ap.add_argument("--tag", help="suffix for plot file names; default 'synthetic' or 'measured' from the data file name")
     a = ap.parse_args()
     spec = load_spec(a.spec)
-    data = load_curves(a.data or spec["data"]["curves"])
+    data_path = a.data or spec["data"]["curves"]
+    data = load_curves(data_path)
+    a.tag = a.tag or ("synthetic" if "synthetic" in Path(data_path).name else "measured")
 
     print("Assumptions in force:")
     for x in spec["assumptions"]:

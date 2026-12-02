@@ -1,62 +1,91 @@
 # damaru-otoc
 
-Reads a molecule's shape from quantum echo data. Given the echo curves an NMR experiment measures on toluene, the engine finds the distance between its ortho and meta hydrogens (z_om) and two numbers describing how the solvent lines the molecule up. It reproduces the toluene analysis of the Google and Berkeley OTOC paper ([arXiv 2510.19550](https://arxiv.org/html/2510.19550v1)) for the qBraid hackathon, Challenge 1.
+Reads the shape of a toluene molecule from quantum echo data. It reproduces the toluene analysis in the Google and Berkeley OTOC paper ([arXiv 2510.19550](https://arxiv.org/html/2510.19550v1)) for the qBraid hackathon, Challenge 1.
 
-**Status, Dec 1 2026.** The fit recovers z_om = 2.46 Å from synthetic data. The paper's measured curves are not digitised yet, and about 20 physics values are still assumptions (see below). The echo also runs as a quantum circuit, checked against the exact simulator and translated to Qiskit for a qBraid device; no hardware run has happened yet.
+**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit and exports to Qiskit for a qBraid device; no hardware run has happened yet.
 
-## Run it
+## The problem
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/pytest -q                            # about 2 minutes; the toluene fit is the slow test
-.venv/bin/python scripts/run_toluene.py        # fit, then plots/ (synthetic data until real curves exist)
-```
+In the paper's NMR experiment, toluene sits in a liquid crystal (EBBA) that partly lines the molecules up. Its nine nuclear spins (one carbon-13, eight hydrogens) evolve for a time, the three methyl hydrogens are rotated (the "poke"), and the evolution is run backward. Without the poke, the carbon's signal returns to where it started. With it, the signal falls short, and by how much depends on how strongly the spins couple to each other, which depends on the distances between them.
 
-Python 3.13 (`.tool-versions`).
+So the measured echo curves carry the molecule's geometry. The paper read one distance out of them: z_om, between toluene's ortho and meta hydrogens. This engine does the same. Two more numbers, the order parameters S_xx and S_yy, say how strongly the liquid crystal aligns the molecule; the fit holds them at the values the paper measured in a separate experiment.
 
 ## How it works
 
-One spec file per experiment holds every input. Four stages turn a guessed shape into predicted curves, and a fitter adjusts the guess until the predictions match the data:
+The engine works backward from the curves. It guesses the shape, predicts the curves that shape would produce, and adjusts the guess until the prediction matches the data. Three stages make the prediction and a fourth does the fitting:
 
 | Stage | File | What it does |
 | --- | --- | --- |
-| 1. Geometry | `engine/geometry.py` | Places the 9 spins in 3D; z_om moves only the four ortho and meta hydrogens |
-| 2. Couplings | `engine/couplings.py` | How hard each pair of spins pushes on each other, a 9 × 9 table |
-| 3. Echo | `engine/echo/` | Runs the echo (forward, poke the methyl hydrogens, reverse, read the carbon) and returns one curve per dataset |
-| 4. Fit | `engine/fit.py` | Scans z_om on a coarse grid, then refines all unknowns with least squares |
+| 1. Geometry | `engine/geometry.py` | Places the 9 spins in 3D; changing z_om moves only the four ortho and meta hydrogens |
+| 2. Couplings | `engine/couplings.py` | Works out how strongly each pair of spins couples, from their distance and the alignment |
+| 3. Echo | `engine/echo/` | Runs forward, poke, backward, and reads the carbon: one curve per dataset (the experiment repeats the echo at five settings of an extra magnetic field) |
+| 4. Fit | `engine/fit.py` | Tries 13 values of z_om to find the right region, then refines it with least squares (and S_xx, S_yy too if the spec lists them) |
 
-**Assumptions live in the spec, not the code.** Every value the physics review has not confirmed is listed under `assumptions:` in `specs/toluene.yaml` and printed on every run. Changing one is a one-line edit. The loader rejects unknown keys and any setting the engine does not implement, so a typo or an unbuilt option fails loudly instead of being ignored.
+## The spec sheet and its assumptions
 
-## Echo plug-ins
+All four stages read their inputs from one file per experiment, `specs/toluene.yaml`: the spins and bond lengths, the pulse settings of the echo, the data file, and the fit's starting values and limits. It is the team's physics spec sheet written as data, so answering a physics question means editing this file, not the code. The loader rejects unknown keys and any setting the engine has not built, so a typo fails loudly instead of being silently ignored.
 
-Set `protocol.echo_type` in the spec:
+The paper's supplement gives almost every value the model needs, and `docs/paper-values.md` traces each one to its source. Four inputs remain our assumptions, listed under `assumptions:` and marked **Missing** (the paper does not give it) or **Check** (a reading not yet confirmed):
 
-- **`tardis_exact`** (default): the full 512 × 512 matrix solved exactly with numpy. About 1 second for all five toluene curves.
-- **`tardis_circuit`**: the same echo as rotation gates, run on a statevector simulator. Time is cut into ticks (Trotter steps); with the symmetric split, 160 ticks per 4 ms keep every toluene point within 0.001 of the exact plug-in. Set the tick with `trotter_dt_ms`.
+- The backward run is treated as an exact reverse of the forward run, as in the paper's simplified model; the paper's fuller models fit the late-time data better.
+- Standard bond lengths stand in for the paper's coordinates; our couplings still match the paper's within 2%.
+- The paper fitted one carbon–hydrogen J value (559 Hz) partly to correct its own carbon position, so it may sit about 80 Hz off for our geometry.
+- The pulse cycle time is not given, but the fields are, so it cancels out.
 
-`engine/echo/noisy.py` adds hardware noise to the circuit: each gate scrambles the qubits it touched with a chosen probability, and each readout can flip. `engine/echo/qiskit_export.py` turns the circuit into Qiskit circuits, one per starting state, with the readout a device needs.
+Every run prints this list before it fits, so a result never appears without the assumptions behind it.
 
-## Scripts
+## Run it
+
+Needs Python 3.13 (`.tool-versions`).
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/pytest -q                            # about 3 minutes; the two fits are the slow tests
+.venv/bin/python scripts/run_toluene.py        # the same fit again, then two plots
+```
+
+The tests end with `60 passed`. One of them fits the paper's measured curves and checks the result is 2.47 ± 0.01 Å.
+
+`run_toluene.py` first prints the 4 assumptions in force. It then prints the fitted z_om with its one-standard-deviation error and the loss (the summed squared gap between predicted and measured points):
+
+```
+fit: `ftol` termination condition is satisfied. (21 model evaluations)
+  z_om  = 2.4775 +- 0.0218
+  loss = 1.543e-01
+```
+
+If the spec also fits S_xx and S_yy, it adds a table of how alike the unknowns' effects on the curves are, where 1 means the data cannot tell two of them apart. Last, it writes two plots to `plots/`:
+
+- `loss_vs_zom_measured.png`: the loss against a guessed z_om. One sharp minimum means the curves pin z_om down.
+- `predicted_vs_measured.png`: the fitted curves drawn over the data points, one colour per dataset.
+
+The fit takes about 2 minutes because it runs the full nine-spin simulation about 70 times. If other heavy Python jobs are running on the same machine, it can take several times longer.
+
+## From simulator to quantum hardware
+
+The fit uses an exact simulator: it builds the full 512 × 512 matrix for nine spins and solves it with numpy, about 1 second for all five toluene curves. To run the same echo on a quantum computer, `tardis_circuit` rewrites it as rotation gates on a statevector simulator, cutting time into small steps (Trotter steps). With 273 steps for the longest echo (3.4 ms), every toluene point stays within 0.001 of the exact answer. Choose between them with `protocol.echo_type` in the spec.
+
+Two more pieces get the circuit ready for a device. `engine/echo/noisy.py` adds hardware errors (each gate scrambles its qubits with a chosen probability, and each readout can flip), and `engine/echo/qiskit_export.py` turns the circuit into Qiskit circuits that qBraid can submit.
+
+Toluene is too big for today's hardware, so `specs/toy3_hw.yaml` defines a 3-spin toy (one carbon, two hydrogens 3.5 Å apart) sized for a real device: at most 128 two-qubit gates per circuit, with the echo still falling to about 0.6.
+
+## What we found
+
+- **The fit agrees with the paper on its measured data.** From the paper's 45 measured points, the fit finds z_om = 2.48 ± 0.02 Å, against the paper's 2.47 ± 0.01 Å. Without any fitting, our echo also reproduces the paper's simplified model curves within 0.015 at all 50 points, and fitting those curves returns 2.455 Å.
+- **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
+- **Toluene is not practical on today's hardware.** At the first echo time the poke lowers the signal by about 2%, and an estimate made before today's physics update put the leftover device error at about a quarter of the dip, at 0.1% error per two-qubit gate. So toluene runs on emulators, and the toy is what goes to hardware.
+
+Next: run the 3-spin toy on a qBraid device and fit the distance from its echo.
+
+## Other scripts and files
 
 | Script | What it answers |
 | --- | --- |
-| `scripts/run_toluene.py` | The fit on toluene, with loss and predicted-vs-data plots |
+| `scripts/extract_paper_s14.py` | Reads the measured points and the paper's model curves exactly from its vector figure |
+| `scripts/check_dq_model.py` | Checks our echo against the paper's simplified model, with no fitting |
+| `scripts/make_slide_plots.py` | Slide figures (about 10 minutes) |
 | `scripts/make_synthetic.py` | Writes test curves from chosen values; refuses to overwrite a file without "synthetic" in its name |
-| `scripts/trotter_check.py` | How many ticks the circuit needs, and how many shots per point (about 3 minutes) |
+| `scripts/trotter_check.py` | How many time steps the circuit needs, and how many shots per point (about 3 minutes) |
 | `scripts/noise_budget.py` | What a noisy device would report for toluene's early echo times (about 11 minutes) |
 
-## Specs
-
-- `specs/toluene.yaml`: the real target.
-- `specs/toy3.yaml`: a 3-spin toy (one carbon, two hydrogens) with placeholder physics, for fast tests.
-- `specs/toy3_hw.yaml`: the toy with its hydrogens 3.5 Å apart, sized for a real device. Its four echo times need 2 to 8 ticks, at most 128 two-qubit gates per circuit, and the echo falls to about 0.6.
-
-## Findings so far
-
-- On the hardware toy, a perfect device's curve recovers the hidden distance as 3.492 Å (true value 3.5).
-- Toluene is not practical on today's hardware. At its first echo time the poke lowers the signal by 3%, and at 0.1% error per two-qubit gate the leftover device error is about a quarter of that dip. Toluene therefore runs on free emulators only; the toy runs on hardware.
-- Our simulated echo falls to about 0.65 by 4 ms, where the paper's falls to 0.2 to 0.4, so at least one assumption is off. The team doc ranks the likely causes.
-
-## Data
-
-`data/*_synthetic.csv` are generated test curves. The paper's measured curves will go in `data/toluene_curves.csv`, with columns `dataset,t_ms,signal`; once that file exists, the skipped test checks the fit returns 2.47 ± 0.01 Å.
+`specs/toy3.yaml` is a second 3-spin toy with placeholder physics, used for fast tests. `data/toluene_curves.csv` holds the paper's measured curves, `data/*_synthetic*.csv` are generated ones, and `plots/` holds the latest output of each script.
