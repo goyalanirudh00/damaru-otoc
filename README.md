@@ -14,6 +14,17 @@ So the measured echo curves carry the molecule's geometry. The paper read one di
 
 The engine works backward from the curves. It guesses the shape, predicts the curves that shape would produce, and adjusts the guess until the prediction matches the data. Three stages make the prediction and a fourth does the fitting:
 
+```mermaid
+flowchart LR
+    spec["specs/toluene.yaml<br/>spins, pulses, assumptions"] --> geo["1. Geometry<br/>guessed z_om → 9 spin positions"]
+    geo --> cpl["2. Couplings<br/>pair strengths from distances"]
+    cpl --> echo["3. Echo<br/>predicted curves"]
+    echo --> fit{"4. Fit<br/>compare"}
+    data["Measured curves<br/>paper's Fig. S14"] --> fit
+    fit -- "adjust the guess" --> geo
+    fit --> result["z_om = 2.48 ± 0.02 Å"]
+```
+
 | Stage | File | What it does |
 | --- | --- | --- |
 | 1. Geometry | `engine/geometry.py` | Places the 9 spins in 3D; changing z_om moves only the four ortho and meta hydrogens |
@@ -84,11 +95,22 @@ All runs so far are on free simulators, with 1,000 shots per circuit:
 | qBraid `qir-sv`, no noise | 3.502 ± 0.017 Å | waiting on the daily quota |
 | IonQ simulator, Forte-1 noise | 3.520 ± 0.019 Å (3 of the 4 times) | 3.92 ± 0.48 Å |
 
+![Echo curves from IonQ's noise model: block mode sits on the exact curve, Trotter falls below it](plots/qbraid_ionq_ionq_sim_simulator_forte-1.png)
+
 The short block circuits recover the distance under realistic noise and the long Trotter circuits do not. Part of the Trotter failure is the noise correction itself: IonQ's compiler cancelled the forward and backward halves of every no-poke run, so those runs returned 1.000 and never saw the gate noise. Circuits written in IonQ's native gates run as built (`engine/echo/ionq_native.py`). In a two-job test at 2.0 ms, the no-poke run then fell to 0.27 as it should, and the corrected echo came to 0.89 ± 0.15 against an exact 0.77.
 
 Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submits one job at a time and saves each job's ID at once, so a run cut short by the quota resumes where it stopped.
 
+### What larger molecules would cost
+
+`scripts/cost_vs_size.py` counts what one echo costs as molecules grow. On a quantum computer the Trotter circuit grows with the number of spin pairs: toluene needs about 70 thousand two-qubit gates per echo, and 50 spins about 2.6 million. An exact classical simulation must hold 2^N numbers, so its memory doubles with every spin: 8 KB for toluene, 18 PB for 50 spins. The gate counts past toluene are estimates that keep toluene's 273 time steps; stronger couplings would need more. Every size is far past the roughly 100 gates at which IonQ's noise model already loses most of the signal, so molecules like these need error-corrected hardware.
+
+![Two-qubit gates per echo grow with the square of the number of spins; classical memory doubles with every spin](plots/slides/slide7_cost_vs_size.png)
+
 ## What we found
+
+![The fit on the paper's measured curves: one clear minimum at z_om = 2.48 Å, and the fitted curves through the measured points](plots/slides/slide4_fit.png)
+
 
 - **The fit agrees with the paper on its measured data.** From the paper's 45 measured points, the fit finds z_om = 2.48 ± 0.02 Å, against the paper's 2.47 ± 0.01 Å. Without any fitting, our echo also reproduces the paper's simplified model curves within 0.015 at all 50 points, and fitting those curves returns 2.455 Å.
 - **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
@@ -104,6 +126,7 @@ Next: rerun the Trotter circuits in IonQ's native gates at 10,000 shots, so the 
 | `scripts/extract_paper_s14.py` | Reads the measured points and the paper's model curves exactly from its vector figure |
 | `scripts/check_dq_model.py` | Checks our echo against the paper's simplified model, with no fitting |
 | `scripts/run_qbraid.py` | Runs the hardware toy on a qBraid device (or locally), collects the results and fits the distance |
+| `scripts/cost_vs_size.py` | Gates per echo against classical memory, for 9 to 100 spins (about 20 seconds) |
 | `scripts/make_slide_plots.py` | Slide figures (about 10 minutes) |
 | `scripts/make_synthetic.py` | Writes test curves from chosen values; refuses to overwrite a file without "synthetic" in its name |
 | `scripts/trotter_check.py` | How many time steps the circuit needs, and how many shots per point (about 3 minutes) |
