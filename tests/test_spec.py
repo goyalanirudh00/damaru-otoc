@@ -70,3 +70,18 @@ def test_make_synthetic_refuses_non_synthetic_targets(tmp_path, out):
                         str(SPECS / "toy3.yaml"), "--out", str(target)], capture_output=True, text=True)
     assert r.returncode != 0 and "refusing" in r.stderr
     assert target.read_text() == "dataset,t_ms,signal\nd1,1,0.5\n"        # untouched
+
+
+def test_field_in_khz_becomes_the_matching_phase(tmp_path):
+    text = (SPECS / "toluene.yaml").read_text().replace(
+        "    - {name: d2, phi: 0.3927}", "    - {name: d2, h_khz: 0.099}")
+    text = text.replace("../data/", str(SPECS.parent / "data") + "/")
+    p = tmp_path / "khz.yaml"
+    p.write_text(text)
+    spec = load_spec(p)
+    d2 = spec["protocol"]["datasets"][1]
+    h = 3 * d2["phi"] / (2 * np.pi * spec["protocol"]["t_c_ms"] * 1e-3)   # what the engine uses, rad/s
+    assert h == pytest.approx(2 * np.pi * 99.0)
+    p.write_text(text.replace("h_khz: 0.099}", "h_khz: 0.099, phi: 0.1}"))
+    with pytest.raises(ValueError, match="both phi and h_khz"):
+        load_spec(p)

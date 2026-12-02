@@ -24,7 +24,7 @@ KNOWN = {
                  "trotter_dt_ms", "trotter_order"},             # circuit plug-in only
     "fit": {"params", "init", "bounds", "scan"},
 }
-KNOWN_DATASET = {"name", "phi", "times_ms"}
+KNOWN_DATASET = {"name", "phi", "h_khz", "times_ms"}
 
 # Settings with only one behaviour built so far. Any other value must fail, not be ignored:
 # a physics answer that needs a different value needs code before the spec can say it.
@@ -86,6 +86,14 @@ def load_spec(path) -> dict:
     for p in spec["fit"]["params"]:
         if p not in spec["params"]:
             raise ValueError(f"{path.name}: fit param '{p}' has no value in params")
+    # A dataset may give its on-site field as a frequency, h_khz, as the paper's Fig. S14 does.
+    # The echo plug-ins take the phase phi with h = 3 phi / (2 pi t_c) in rad/s, so convert.
+    for ds in spec["protocol"]["datasets"]:
+        if "h_khz" in ds:
+            if "phi" in ds:
+                raise ValueError(f"{path.name}: dataset '{ds['name']}' gives both phi and h_khz")
+            h = 2 * np.pi * ds["h_khz"] * 1e3                 # rad/s
+            ds["phi"] = 2 * np.pi * spec["protocol"]["t_c_ms"] * 1e-3 * h / 3
     # Data paths are relative to the spec file.
     for k in ("curves", "real_curves"):
         if k in spec["data"]:
