@@ -70,7 +70,8 @@ def slide4(data_path: str, label: str):
     a.plot(zs, loss, color=BLUE, lw=2.5)
     a.axvline(2.46, color=GRAY, ls=":", lw=1.5)
     a.plot([z], [res.loss], "o", color=ORANGE, ms=10, zorder=3)
-    a.annotate(f"fit {z:.3f} ± {dz:.3f} Å", (z, res.loss), xytext=(12, 30), textcoords="offset points", color=ORANGE)
+    a.annotate(f"fit {z:.3f} ± {dz:.3f} Å", (z, res.loss), xytext=(0.55, 0.42), textcoords="axes fraction",
+               color=ORANGE, arrowprops={"arrowstyle": "-", "color": ORANGE, "lw": 1.2})
     a.text(2.46, max(loss) * 0.92, " paper: 2.46 Å", color=GRAY, fontsize=12)
     a.set_xlabel("guessed ortho–meta distance z_om (Å)")
     a.set_ylabel("mismatch with the data")
@@ -91,7 +92,7 @@ def slide4(data_path: str, label: str):
     b.text(0.02, 0.04, "lines: fitted model   dots: data\n5 curves, one per field setting" + note,
            transform=b.transAxes, fontsize=11, color=GRAY)
     fig.suptitle(f"The fit recovers z_om = {z:.2f} ± {dz:.2f} Å from {label} echo curves",
-                 x=0.06, ha="left", fontsize=19, color=INK)
+                 x=0.06, y=1.04, ha="left", fontsize=19, color=INK)
     save(fig, "slide4_fit.png")
     print(f"    z_om = {z:.4f} ± {dz:.4f} Å")
 
