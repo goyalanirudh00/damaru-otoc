@@ -2,7 +2,7 @@
 
 Reads the shape of a toluene molecule from quantum echo data. It reproduces the toluene analysis in the Google and Berkeley OTOC paper ([arXiv 2510.19550](https://arxiv.org/html/2510.19550v1)) for the qBraid hackathon, Challenge 1.
 
-**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit and exports to Qiskit for a qBraid device; no hardware run has happened yet.
+**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit, and a 3-spin toy version has run on qBraid's cloud simulators, including IonQ's simulator with the noise of its Forte-1 machine; no real quantum computer has run it yet.
 
 ## The problem
 
@@ -44,7 +44,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/run_toluene.py        # the same fit again, then two plots
 ```
 
-The tests end with `60 passed`. One of them fits the paper's measured curves and checks the result is 2.47 ± 0.01 Å.
+The tests end with `63 passed`. One of them fits the paper's measured curves and checks the result is 2.47 ± 0.01 Å.
 
 `run_toluene.py` first prints the 4 assumptions in force. It then prints the fitted z_om with its one-standard-deviation error and the loss (the summed squared gap between predicted and measured points):
 
@@ -69,13 +69,33 @@ Two more pieces get the circuit ready for a device. `engine/echo/noisy.py` adds 
 
 Toluene is too big for today's hardware, so `specs/toy3_hw.yaml` defines a 3-spin toy (one carbon, two hydrogens 3.5 Å apart) sized for a real device: at most 128 two-qubit gates per circuit, with the echo still falling to about 0.6.
 
+### The toy on qBraid
+
+`scripts/run_qbraid.py` sends the toy's echo to a qBraid device, collects the results and fits the hidden distance from them. Each point on the echo curve takes 16 circuits: the toy's 8 starting states, each run once with the poke and once without. A perfect device returns exactly 1 without the poke, so dividing the poked result by that run removes noise that hits both alike. The script builds the echo two ways:
+
+- **Trotter:** the time-step circuit, the version that would scale to larger molecules (32 to 104 two-qubit gates here).
+- **Block:** the exact echo as one 3-qubit matrix, which compiles to 6 to 10 two-qubit gates. Building that matrix needs the classical simulation first, so this only works for small molecules.
+
+All runs so far are on free simulators, with 1,000 shots per circuit:
+
+| Device | Block | Trotter |
+| --- | --- | --- |
+| Local, no noise | 3.496 ± 0.003 Å | 3.485 ± 0.005 Å |
+| qBraid `qir-sv`, no noise | 3.502 ± 0.017 Å | waiting on the daily quota |
+| IonQ simulator, Forte-1 noise | 3.520 ± 0.019 Å (3 of the 4 times) | 3.92 ± 0.48 Å |
+
+The short block circuits recover the distance under realistic noise and the long Trotter circuits do not. Part of the Trotter failure is the noise correction itself: IonQ's compiler cancelled the forward and backward halves of every no-poke run, so those runs returned 1.000 and never saw the gate noise. Circuits written in IonQ's native gates run as built (`engine/echo/ionq_native.py`). In a two-job test at 2.0 ms, the no-poke run then fell to 0.27 as it should, and the corrected echo came to 0.89 ± 0.15 against an exact 0.77.
+
+Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submits one job at a time and saves each job's ID at once, so a run cut short by the quota resumes where it stopped.
+
 ## What we found
 
 - **The fit agrees with the paper on its measured data.** From the paper's 45 measured points, the fit finds z_om = 2.48 ± 0.02 Å, against the paper's 2.47 ± 0.01 Å. Without any fitting, our echo also reproduces the paper's simplified model curves within 0.015 at all 50 points, and fitting those curves returns 2.455 Å.
 - **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
 - **Toluene is not practical on today's hardware.** At the first echo time the poke lowers the signal by about 2%, and an estimate made before today's physics update put the leftover device error at about a quarter of the dip, at 0.1% error per two-qubit gate. So toluene runs on emulators, and the toy is what goes to hardware.
+- **On IonQ's noise model, the short circuit recovers the distance and the scalable one does not yet.** Block mode gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
 
-Next: run the 3-spin toy on a qBraid device and fit the distance from its echo.
+Next: rerun the Trotter circuits in IonQ's native gates at 10,000 shots, so the no-poke runs carry the gate noise they are there to correct; then a real device, if the credits allow.
 
 ## Other scripts and files
 
@@ -83,9 +103,10 @@ Next: run the 3-spin toy on a qBraid device and fit the distance from its echo.
 | --- | --- |
 | `scripts/extract_paper_s14.py` | Reads the measured points and the paper's model curves exactly from its vector figure |
 | `scripts/check_dq_model.py` | Checks our echo against the paper's simplified model, with no fitting |
+| `scripts/run_qbraid.py` | Runs the hardware toy on a qBraid device (or locally), collects the results and fits the distance |
 | `scripts/make_slide_plots.py` | Slide figures (about 10 minutes) |
 | `scripts/make_synthetic.py` | Writes test curves from chosen values; refuses to overwrite a file without "synthetic" in its name |
 | `scripts/trotter_check.py` | How many time steps the circuit needs, and how many shots per point (about 3 minutes) |
 | `scripts/noise_budget.py` | What a noisy device would report for toluene's early echo times (about 11 minutes) |
 
-`specs/toy3.yaml` is a second 3-spin toy with placeholder physics, used for fast tests. `data/toluene_curves.csv` holds the paper's measured curves, `data/*_synthetic*.csv` are generated ones, and `plots/` holds the latest output of each script.
+`specs/toy3.yaml` is a second 3-spin toy with placeholder physics, used for fast tests. `data/toluene_curves.csv` holds the paper's measured curves, `data/*_synthetic*.csv` are generated ones, `data/qbraid_*` and `data/toy3_hw_device_*` hold each device run's job IDs, raw counts and curves, and `plots/` holds the latest output of each script.

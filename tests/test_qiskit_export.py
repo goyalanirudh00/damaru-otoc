@@ -99,3 +99,44 @@ def test_fit_recovers_the_hidden_distance_from_circuit_curves(hw):
     t = np.asarray(spec["protocol"]["times_ms"], dtype=float)
     res = fit(spec, data={k: (t, v) for k, v in data_curves.items()})
     assert res.best["d_hh"] == pytest.approx(3.5, abs=0.05)
+
+
+@pytest.mark.parametrize("poke", [True, False])
+def test_block_mode_gives_the_exact_echo(hw, poke):
+    """The exact-unitary block, compiled the way a device would, scores to the exact simulator."""
+    from qiskit import transpile
+    from engine.echo import tardis_exact as ex
+    spec, D, spins = hw
+    proto = spec["protocol"]
+    d = proto["datasets"][0]
+    for t in proto["times_ms"]:
+        circuits = qx.all_starts(D, proto, spins, d["phi"], t * 1e-3, poke=poke, mode="block")
+        assert len(circuits) == 8
+        native = [(sign, transpile(qc, basis_gates=["cx", "rz", "sx", "x"], optimization_level=3, seed_transpiler=0))
+                  for sign, qc in circuits]
+        assert all(qc.count_ops().get("cx", 0) <= 20 for _, qc in native)        # vs ~100 for Trotter
+        got = np.mean([sign * (2 * probe_p0(qc, 0) - 1) for sign, qc in native])
+        want = ex.simulate_echo(D, {**proto, "poke_angle": proto["poke_angle"] if poke else 0.0,
+                                    "times_ms": [t]}, spins)[d["name"]][0]
+        assert got == pytest.approx(want, abs=1e-8)
+
+
+def test_ionq_native_translation_is_exact(hw):
+    """gpi/gpi2/zz with Z rotations tracked as frames gives the same carbon reading as the circuit."""
+    from qiskit import transpile
+    from qiskit.quantum_info import Statevector
+    from engine.echo import ionq_native as nat
+    spec, D, spins = hw
+    proto = spec["protocol"]
+    for poke in (True, False):
+        for sign, qc in qx.all_starts(D, proto, spins, 0.0, 2.0e-3, poke=poke):
+            body = transpile(qc, basis_gates=["cx", "rz", "sx", "x"], optimization_level=3,
+                             seed_transpiler=0).remove_final_measurements(inplace=False)
+            gates = nat.to_native(nat.to_native_basis(body))
+            assert {g["gate"] for g in gates} <= {"gpi", "gpi2", "zz"}
+            assert all(0 <= g["angle"] <= 0.25 for g in gates if g["gate"] == "zz")
+            psi = nat.native_unitary(gates, 3)[:, 0]
+            p0 = float(np.sum(np.abs(psi.reshape(2, 2, 2)[:, :, 0]) ** 2))   # qubit 0 = last axis
+            assert p0 == pytest.approx(Statevector(body).probabilities([0])[0], abs=1e-10)
+            if not poke:   # the control keeps its two-qubit gates: nothing cancels
+                assert sum(g["gate"] == "zz" for g in gates) == body.count_ops().get("cx", 0)

@@ -1,0 +1,1008 @@
+{
+ "device": "qbraid:qbraid:sim:qir-sv",
+ "noise_model": null,
+ "shots": 1000,
+ "note": "job ids recovered after a daily-quota error, matched to circuits by program text",
+ "jobs": [
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10240ecfa2bca91200e478"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10240fcfa2bca91200e47b"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10240fcfa2bca91200e47e"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102410cfa2bca91200e481"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102411cfa2bca91200e484"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102411cfa2bca91200e487"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102412cfa2bca91200e48a"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102413cfa2bca91200e490"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102414cfa2bca91200e496"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102414cfa2bca91200e499"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102415cfa2bca91200e49c"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102416cfa2bca91200e49f"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102416cfa2bca91200e4a2"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102417cfa2bca91200e4a5"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102418cfa2bca91200e4a8"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102418cfa2bca91200e4ab"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102419cfa2bca91200e4b0"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241acfa2bca91200e4b8"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241acfa2bca91200e4bd"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241bcfa2bca91200e4c2"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241bcfa2bca91200e4c6"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241ccfa2bca91200e4c9"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241ccfa2bca91200e4cc"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241dcfa2bca91200e4cf"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241dcfa2bca91200e4d2"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241ecfa2bca91200e4d5"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241ecfa2bca91200e4d8"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241fcfa2bca91200e4db"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241fcfa2bca91200e4de"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10241fcfa2bca91200e4e1"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102420cfa2bca91200e4e7"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102420cfa2bca91200e4ec"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102421cfa2bca91200e4f2"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102421cfa2bca91200e4f8"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102422cfa2bca91200e4fd"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102422cfa2bca91200e500"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102423cfa2bca91200e503"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102423cfa2bca91200e506"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102424cfa2bca91200e509"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102424cfa2bca91200e50c"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102425cfa2bca91200e50f"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102425cfa2bca91200e512"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102426cfa2bca91200e515"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102426cfa2bca91200e518"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102427cfa2bca91200e51d"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102427cfa2bca91200e523"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102428cfa2bca91200e52f"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 1.5,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102428cfa2bca91200e542"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102429cfa2bca91200e556"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102429cfa2bca91200e566"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242acfa2bca91200e575"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242acfa2bca91200e579"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242bcfa2bca91200e57d"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242ccfa2bca91200e580"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242dcfa2bca91200e584"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242dcfa2bca91200e588"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242ecfa2bca91200e58c"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242ecfa2bca91200e58f"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10242fcfa2bca91200e593"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102430cfa2bca91200e599"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102430cfa2bca91200e59f"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102431cfa2bca91200e5a5"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102431cfa2bca91200e5ac"
+  },
+  {
+   "key": {
+    "mode": "block",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102432cfa2bca91200e5b1"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102432cfa2bca91200e5b7"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102433cfa2bca91200e5bc"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102433cfa2bca91200e5c3"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102434cfa2bca91200e5c7"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102435cfa2bca91200e5cb"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102436cfa2bca91200e5cf"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102437cfa2bca91200e5d3"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102437cfa2bca91200e5d7"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102438cfa2bca91200e5db"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102438cfa2bca91200e5df"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102439cfa2bca91200e5e4"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102439cfa2bca91200e5ec"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243acfa2bca91200e5f2"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243acfa2bca91200e5f8"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243bcfa2bca91200e5fd"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 0.5,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243bcfa2bca91200e603"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243ccfa2bca91200e608"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243ccfa2bca91200e60e"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243dcfa2bca91200e613"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243dcfa2bca91200e616"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243ecfa2bca91200e619"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b10243fcfa2bca91200e61c"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102440cfa2bca91200e61f"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": true,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102441cfa2bca91200e622"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102441cfa2bca91200e625"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102442cfa2bca91200e628"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102442cfa2bca91200e62d"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102443cfa2bca91200e632"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 4
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102443cfa2bca91200e638"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 5
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102443cfa2bca91200e63d"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 6
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102444cfa2bca91200e643"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.0,
+    "poke": false,
+    "sign": -1,
+    "i": 7
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102444cfa2bca91200e648"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102445cfa2bca91200e64e"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 1
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102446cfa2bca91200e653"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 2
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102446cfa2bca91200e657"
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 1.5,
+    "poke": true,
+    "sign": 1,
+    "i": 3
+   },
+   "job": "qbraid:qbraid:sim:qir-sv-c3d0-qjob-6b102447cfa2bca91200e65a"
+  }
+ ]
+}

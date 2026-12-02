@@ -4,3 +4,4 @@ pyyaml>=6.0
 matplotlib>=3.9
 pytest>=8.0
 qiskit>=1.2               # hardware translation (engine/echo/qiskit_export.py); tests skip without it
+qbraid[qiskit]>=0.13      # submitting the hardware toy (scripts/run_qbraid.py); not needed for the fit

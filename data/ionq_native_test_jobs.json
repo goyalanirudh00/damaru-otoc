@@ -1,0 +1,55 @@
+{
+ "what": "Native-gate check: Trotter echo at 2.0 ms, start i=0, poke and no-poke. In IonQ's abstract gates the no-poke control scored 1.000 (optimised away); in native gates it carries the gate noise.",
+ "jobs": [
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 2.0,
+    "poke": true,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "ionq:ionq:sim:simulator-c3d0-qjob-6b102b54cfa2bca91200ed1b",
+   "ideal_score": 0.7691843834032746,
+   "device": "ionq:ionq:sim:simulator",
+   "noise_model": "forte-1",
+   "shots": 1000,
+   "counts": {
+    "000": 217,
+    "001": 94,
+    "010": 144,
+    "011": 89,
+    "100": 163,
+    "101": 115,
+    "110": 95,
+    "111": 83
+   },
+   "score": 0.238
+  },
+  {
+   "key": {
+    "mode": "trotter",
+    "t_ms": 2.0,
+    "poke": false,
+    "sign": 1,
+    "i": 0
+   },
+   "job": "ionq:ionq:sim:simulator-c3d0-qjob-6b102b56cfa2bca91200ed1e",
+   "ideal_score": 1.0,
+   "device": "ionq:ionq:sim:simulator",
+   "noise_model": "forte-1",
+   "shots": 1000,
+   "counts": {
+    "000": 323,
+    "001": 98,
+    "010": 108,
+    "011": 79,
+    "100": 105,
+    "101": 103,
+    "110": 98,
+    "111": 86
+   },
+   "score": 0.268
+  }
+ ]
+}
