@@ -8,7 +8,8 @@ Slide 5  slide5_light_cone.png       how far the probe's signal has spread, spin
 Slide 6  slide6_circuit_accuracy.png circuit vs exact simulator, against the number of ticks
          slide6_hardware_toy.png     what the hardware toy should show on a perfect and a noisy device
 
-Slide 4 uses the noisy synthetic curves until real ones exist; the title says which.
+Slide 4 defaults to the noisy synthetic curves; pass --data data/toluene_curves.csv --label measured
+for the paper's measured curves. The title says which.
 """
 import argparse
 import sys
@@ -85,7 +86,9 @@ def slide4(data_path: str, label: str):
     b.set_xlabel("echo time (ms)")
     b.set_ylabel("echo signal at the carbon")
     b.set_title("Predicted curves through the data")
-    b.text(0.02, 0.04, "lines: fitted model   dots: data\n5 curves, one per field setting",
+    held = [k for k in ("S_xx", "S_yy") if k not in res.param_names]
+    note = "\nS_xx, S_yy held at the paper's measured values" if held else ""
+    b.text(0.02, 0.04, "lines: fitted model   dots: data\n5 curves, one per field setting" + note,
            transform=b.transAxes, fontsize=11, color=GRAY)
     fig.suptitle(f"The fit recovers z_om = {z:.2f} ± {dz:.2f} Å from {label} echo curves",
                  x=0.06, ha="left", fontsize=19, color=INK)
@@ -145,7 +148,7 @@ def slide6_accuracy():
     proto = spec["protocol"]
     exact = ex.simulate_echo(D, proto, spins)
     t_max = max(proto["times_ms"])
-    dts = [0.2, 0.1, 0.05, 0.025]
+    dts = [0.1, 0.05, 0.025, 0.0125]
     fig, ax = plt.subplots(figsize=SIZE)
     for order, col, style, name in ((1, ORANGE, "s--", "simple order"), (2, BLUE, "o-", "symmetric order")):
         gaps = []
@@ -154,13 +157,18 @@ def slide6_accuracy():
             gaps.append(max(np.abs(c[k] - exact[k]).max() for k in exact))
         ax.loglog([t_max / d for d in dts], gaps, style, color=col, lw=2.5, ms=8, label=name)
         print(f"    order {order}: " + ", ".join(f"{t_max / d:.0f} ticks {g:.1e}" for d, g in zip(dts, gaps)))
+        if order == 2:
+            enough = next((round(t_max / d) for d, g in zip(dts, gaps) if g < 1e-3), None)
     ax.axhline(1e-3, color=GRAY, ls=":", lw=1.5)
-    ax.text(21, 1.15e-3, "target: 0.1% of the signal", color=GRAY, fontsize=12)
-    ax.set_xticks([20, 40, 80, 160], ["20", "40", "80", "160"])
-    ax.set_xlabel("ticks (Trotter steps) for a 4 ms echo")
+    ticks = [round(t_max / d) for d in dts]
+    ax.text(ticks[0] * 1.05, 1.15e-3, "target: 0.1% of the signal", color=GRAY, fontsize=12)
+    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.minorticks_off()
+    ax.set_xlabel(f"ticks (Trotter steps) for a {t_max:g} ms echo")
     ax.set_ylabel("worst gap to the exact simulator")
     ax.legend(frameon=False, loc="upper right")
-    ax.set_title("The gate circuit matches the exact simulator: 160 ticks reach 0.1%", fontsize=19)
+    ax.set_title(f"The gate circuit matches the exact simulator: {enough} ticks reach 0.1%"
+                 if enough else "The gate circuit converges on the exact simulator", fontsize=19)
     save(fig, "slide6_circuit_accuracy.png")
 
 

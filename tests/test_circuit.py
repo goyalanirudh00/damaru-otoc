@@ -53,22 +53,27 @@ def test_circuit_matches_exact_within_0p001_everywhere_on_toy(toy):
 
 def test_circuit_matches_exact_within_0p001_on_toluene_at_spec_tick(toluene):
     spec, D, spins = toluene
-    proto, name = one_point(spec["protocol"])            # d5 at 4 ms: the worst point in the sweep
-    assert proto["trotter_dt_ms"] == 0.025
+    proto, name = one_point(spec["protocol"])            # d5 at the last time
+    assert proto["trotter_dt_ms"] == 0.0125
     assert tc.simulate_echo(D, proto, spins)[name][0] == pytest.approx(ex.simulate_echo(D, proto, spins)[name][0], abs=1e-3)
 
 
 def test_gap_shrinks_with_tick_and_faster_for_symmetric_order(toluene):
+    # Worst gap over several times: at any single time the error can cancel by accident.
     spec, D, spins = toluene
-    proto, name = one_point(spec["protocol"])
-    exact = ex.simulate_echo(D, proto, spins)[name][0]
+    d = spec["protocol"]["datasets"][-1]
+    proto = {**spec["protocol"], "datasets": [d], "times_ms": [1.134, 2.268, 3.402]}
+    exact = ex.simulate_echo(D, proto, spins)[d["name"]]
 
     def gap(order, dt):
-        return abs(tc.simulate_echo(D, {**proto, "trotter_order": order, "trotter_dt_ms": dt}, spins)[name][0] - exact)
+        c = tc.simulate_echo(D, {**proto, "trotter_order": order, "trotter_dt_ms": dt}, spins)[d["name"]]
+        return np.abs(c - exact).max()
 
+    g = {(o, dt): gap(o, dt) for o in (1, 2) for dt in (0.1, 0.05, 0.025)}
     for order in (1, 2):
-        assert gap(order, 0.05) < gap(order, 0.1) < gap(order, 0.2)
-    assert gap(2, 0.1) < gap(1, 0.1) / 3
+        assert g[order, 0.025] < g[order, 0.05] < g[order, 0.1]
+    assert g[2, 0.05] / g[2, 0.025] > 3                  # second order: about 4x per halving
+    assert g[2, 0.025] < g[1, 0.025] / 2
 
 
 def test_random_starts_match_the_trace(toy):
@@ -97,7 +102,7 @@ def test_gate_list_is_what_the_fast_path_simulates(toy, toluene):
     assert np.allclose(tc.apply(gates, psi, 9), tc.echo_unitary(D, proto, spins, d["phi"], t) @ psi)
     counts = tc.gate_counts(gates)
     assert counts["rxx"] == counts["ryy"] == 2 * 2 * 2 * 28   # 2 ticks x 2 halves x (fwd+back sweep) x 28 pairs
-    assert counts["rx"] == 3
+    assert counts["ry"] == 2 * 8 and "rx" not in counts    # general-axis poke: RY(-b), RY(b) on each of 8 H
 
 
 def test_spec_selects_the_circuit_plug_in(toy):

@@ -28,7 +28,7 @@ def test_every_assumption_is_labelled_and_resolves():
 
 
 def test_bad_assumption_path_is_rejected(tmp_path):
-    text = (SPECS / "toluene.yaml").read_text().replace("protocol.kappa,", "protocol.no_such_key,")
+    text = (SPECS / "toluene.yaml").read_text().replace("protocol.reversal,", "protocol.no_such_key,")
     p = tmp_path / "bad.yaml"
     p.write_text(text)
     with pytest.raises(ValueError, match="no_such_key"):
@@ -39,8 +39,13 @@ def test_bad_assumption_path_is_rejected(tmp_path):
     ("c13_pulses: identity", "c13_pulses: inverts", "c13_pulses"),
     ("reversal: exact", "reversal: approximate", "reversal"),
     ("normalisation: trace", "normalisation: none", "normalisation"),
-    ("  w_hc: 1.0", "  w_HC: 1.0", "w_HC"),
-    ("    - {name: d2, phi: 0.3927}", "    - {name: d2, phi: 0.3927, tims_ms: [1.0]}", "tims_ms"),
+    ("  w_hc: 0.2222222", "  w_HC: 0.2222222", "w_HC"),
+    ("    - {name: d2, h_khz: 0.099}", "    - {name: d2, h_khz: 0.099, tims_ms: [1.0]}", "tims_ms"),
+    ("  poke_axis: [0, 2, 1]", "  poke_axis: [0, 0, 0]", "poke_axis"),
+    ("  poke_axis: [0, 2, 1]", "  poke_axis: w", "poke_axis"),
+    ("  poke_axis: [0, 2, 1]", "  poke_axis: [0, 2, 1]\n  poke_angle: 1.0", "not both"),
+    ("    HM3: -2348", "    HM3: -2348\n    HM4: -2348", "HM4"),
+    ("    H4: 559 ", "    M: 559 ", "j_hc_hz"),
 ])
 def test_unbuilt_values_and_unknown_keys_are_rejected(tmp_path, old, new, match):
     text = (SPECS / "toluene.yaml").read_text()
@@ -73,8 +78,8 @@ def test_make_synthetic_refuses_non_synthetic_targets(tmp_path, out):
 
 
 def test_field_in_khz_becomes_the_matching_phase(tmp_path):
-    text = (SPECS / "toluene.yaml").read_text().replace(
-        "    - {name: d2, phi: 0.3927}", "    - {name: d2, h_khz: 0.099}")
+    text = (SPECS / "toluene.yaml").read_text()
+    assert "    - {name: d2, h_khz: 0.099}" in text
     text = text.replace("../data/", str(SPECS.parent / "data") + "/")
     p = tmp_path / "khz.yaml"
     p.write_text(text)

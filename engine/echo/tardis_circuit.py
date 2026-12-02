@@ -3,9 +3,10 @@
 Same H_eff as tardis_exact, split into terms that each become one rotation gate:
 
     H-H pair flip  kappa*hh_sign*d_ij (I+I+ + I-I-) = c/2 (XX - YY)  ->  RXX(c dt), RYY(-c dt)
-    H-13C link     kappa*w_hc*d_ij * 2 Iz Sz         = c/2 ZZ         ->  RZZ(c dt)
+    H-13C link     kappa*w_hc*(d_ij + pi J_ij) 2 Iz Sz = c/2 ZZ       ->  RZZ(c dt)
     field          h Iz                              = h/2 Z          ->  RZ(h dt)
-    poke           exp(-i theta I_axis)                               ->  R_axis(theta)
+    poke           exp(-i theta n.I), per spin       ->  R_axis(theta), or for a general axis
+                   n = (sin b cos a, sin b sin a, cos b):  RZ(-a) RY(-b) RZ(theta) RY(b) RZ(a)
 
 with R_P(a) = exp(-i a/2 P). XX and YY on the same pair commute, so each pair flip is exact;
 the only approximation is splitting time into ticks (Trotter steps). Order 2 (default) is the
@@ -23,10 +24,10 @@ import math
 
 import numpy as np
 
-from .tardis_exact import _op, _PAULI
+from .tardis_exact import _op, _PAULI, hc_rate, poke_angles, poke_axis
 
-DEFAULT_DT_MS = 0.025      # largest tick: 160 symmetric ticks at 4 ms keep toluene within 0.001
-                           # of the exact simulator (scripts/trotter_check.py; 40 ticks give 0.009)
+DEFAULT_DT_MS = 0.0125     # largest tick: 273 symmetric ticks at 3.4 ms keep toluene within 0.001
+                           # of the exact simulator (5e-4; a 0.025 ms tick gives 2e-3)
 
 
 @dataclass(frozen=True)
@@ -66,7 +67,7 @@ def _terms(D, protocol, spins, phi):
                 c = kappa * protocol.get("hh_sign", 1) * D[i, j]
                 flips.append((("rxx", (i, j), c), ("ryy", (i, j), -c)))
             elif is_h[i] != is_h[j]:
-                diag.append(("rzz", (i, j), kappa * protocol.get("w_hc", 1.0) * D[i, j]))
+                diag.append(("rzz", (i, j), kappa * protocol.get("w_hc", 1.0) * hc_rate(D, protocol, spins, i, j)))
     if phi:
         h = 3 * phi / (2 * np.pi * protocol["t_c_ms"] * 1e-3)
         diag += [("rz", (k,), h) for k, s in enumerate(spins) if s["type"] == protocol.get("field_spins", "H")]
@@ -96,9 +97,24 @@ def n_ticks(t_s: float, protocol: dict) -> int:
 
 
 def poke(protocol: dict, spins: list[dict]) -> list[Gate]:
-    kind = "r" + protocol.get("poke_axis", "x")
-    # exp(-i theta I_axis) = exp(-i theta/2 sigma_axis) = R_axis(theta)
-    return [Gate(kind, (k,), protocol["poke_angle"]) for k, s in enumerate(spins) if s["name"] in protocol["poke_group"]]
+    """exp(-i theta_k n.I_k) = exp(-i theta_k/2 n.sigma) on each poke-group spin k.
+
+    Along x, y or z that is one gate R_axis(theta). Otherwise rotate n onto z, turn about z,
+    and rotate back: five gates per spin, kept even at theta = 0 so a no-poke run carries
+    the same gates (and so the same gate noise) as the poked run."""
+    angles = poke_angles(protocol, spins)
+    axis = protocol.get("poke_axis", "x")
+    if isinstance(axis, str):
+        return [Gate("r" + axis, (k,), th) for k, th in angles.items()]
+    n = poke_axis(protocol)
+    b = math.acos(max(-1.0, min(1.0, n[2])))         # polar angle of n
+    a = math.atan2(n[1], n[0])                        # azimuth of n
+    out = []
+    for k, th in angles.items():
+        # time order: RZ(-a), RY(-b) take n to z; RZ(th); RY(b), RZ(a) take z back to n
+        seq = [("rz", -a), ("ry", -b), ("rz", th), ("ry", b), ("rz", a)]
+        out += [Gate(kind, (k,), ang) for kind, ang in seq]
+    return out
 
 
 def inverse(gates: list[Gate]) -> list[Gate]:
