@@ -2,7 +2,7 @@
 
 Reads the shape of a toluene molecule from quantum echo data. It reproduces the toluene analysis in the Google and Berkeley OTOC paper ([arXiv 2510.19550](https://arxiv.org/html/2510.19550v1)) for the qBraid hackathon, Challenge 1.
 
-**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit, and a 3-spin toy version has run on qBraid's cloud simulators, including IonQ's simulator with the noise of its Forte-1 machine; no real quantum computer has run it yet.
+**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit on qBraid's cloud simulators, in 3-spin versions: an invented toy has run, including on IonQ's simulator with the noise of its Forte-1 machine, and acetylene, a real 3-spin molecule, is tested locally and staged for that simulator. No real quantum computer has run either yet.
 
 ## The problem
 
@@ -55,7 +55,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/run_toluene.py        # the same fit again, then two plots
 ```
 
-The tests end with `63 passed`. One of them fits the paper's measured curves and checks the result is 2.47 ± 0.01 Å.
+The tests end with `66 passed`. One of them fits the paper's measured curves and checks the result is 2.47 ± 0.01 Å.
 
 `run_toluene.py` first prints the 4 assumptions in force. It then prints the fitted z_om with its one-standard-deviation error and the loss (the summed squared gap between predicted and measured points):
 
@@ -101,6 +101,25 @@ The short block circuits recover the distance under realistic noise and the long
 
 Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submits one job at a time and saves each job's ID at once, so a run cut short by the quota resumes where it stopped.
 
+### Acetylene: a real 3-spin molecule
+
+The toy's triangle is invented, so `specs/acetylene_hw.yaml` swaps in a real molecule of the same size: acetylene, H–C≡C–H, with one carbon-13. The other carbon has no nuclear spin, so there are again 3 spins: the carbon-13 we read and two hydrogens 3.33 Å apart. It uses standard bond lengths and the paper's echo settings, so three inputs are our own choices: how strongly a liquid crystal would align it, the poke (a 90° turn of the far hydrogen), and two J couplings taken from the literature. As with the toy, a run is a quantum simulation of these spins, not a measurement of a sample; a device passes if it gives back the 3.329 Å put in.
+
+Its echo dips to 0.27 by 2 ms, where the toy's never fell below 0.61, and the Trotter circuit stays within 0.0015 of the exact answer with at most 128 two-qubit gates. A local dry run in IonQ's native gates, at 1,000 shots per circuit, gives 3.336 ± 0.007 Å from block mode and 3.336 ± 0.004 Å from Trotter.
+
+Before any device run, `scripts/local_noise_check.py` puts both builds through our own noise model at error rates from 0 to 1% per two-qubit gate:
+
+| Error per two-qubit gate | Block (7 two-qubit gates) | Trotter (32 to 128), divided by its no-poke run |
+| --- | --- | --- |
+| none | 3.329 Å | 3.330 Å |
+| 0.1% | 3.328 Å | 3.334 Å |
+| 0.5% | 3.326 Å | 3.349 Å |
+| 1% | 3.322 Å | 3.370 Å |
+
+![Acetylene under the local noise model: raw Trotter points fall as noise grows, and dividing by the no-poke run brings them back near the exact curve](plots/local_noise_acetylene_hw.png)
+
+Block mode barely notices the noise. Trotter's raw signal collapses, but here the no-poke run keeps all its gates, so dividing by it recovers most of the signal. The bias that remains grows with the error rate, because noise shrinks the two runs by similar but not equal factors. The same batch is staged for IonQ's Forte-1 noise model in native gates, at 10,000 shots per circuit, for when the free quota resets at 00:00 UTC.
+
 ### What larger molecules would cost
 
 `scripts/cost_vs_size.py` counts what one echo costs as molecules grow. On a quantum computer the Trotter circuit grows with the number of spin pairs: toluene needs about 70 thousand two-qubit gates per echo, and 50 spins about 2.6 million. An exact classical simulation must hold 2^N numbers, so its memory doubles with every spin: 8 KB for toluene, 18 PB for 50 spins. The gate counts past toluene are estimates that keep toluene's 273 time steps; stronger couplings would need more. Every size is far past the roughly 100 gates at which IonQ's noise model already loses most of the signal, so molecules like these need error-corrected hardware.
@@ -116,8 +135,9 @@ Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submit
 - **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
 - **Toluene is not practical on today's hardware.** At the first echo time the poke lowers the signal by about 2%, and an estimate made before today's physics update put the leftover device error at about a quarter of the dip, at 0.1% error per two-qubit gate. So toluene runs on emulators, and the toy is what goes to hardware.
 - **On IonQ's noise model, the short circuit recovers the distance and the scalable one does not yet.** Block mode gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
+- **Our local noise model says the correction works once nothing cancels it.** For acetylene, block mode stays within 0.007 Å of the true 3.329 Å up to 1% error per two-qubit gate, and Trotter divided by its no-poke run within 0.041 Å.
 
-Next: rerun the Trotter circuits in IonQ's native gates at 10,000 shots, so the no-poke runs carry the gate noise they are there to correct; then a real device, if the credits allow.
+Next: run acetylene on IonQ's noisy simulator in native gates at 10,000 shots once the free quota resets; then a real device, if the credits allow.
 
 ## Other scripts and files
 
@@ -125,11 +145,12 @@ Next: rerun the Trotter circuits in IonQ's native gates at 10,000 shots, so the 
 | --- | --- |
 | `scripts/extract_paper_s14.py` | Reads the measured points and the paper's model curves exactly from its vector figure |
 | `scripts/check_dq_model.py` | Checks our echo against the paper's simplified model, with no fitting |
-| `scripts/run_qbraid.py` | Runs the hardware toy on a qBraid device (or locally), collects the results and fits the distance |
+| `scripts/run_qbraid.py` | Runs a 3-spin molecule (`--spec`) on a qBraid device or locally, optionally in IonQ native gates (`--native`), collects the results and fits the distance |
+| `scripts/local_noise_check.py` | Both echo builds under our own noise model at 0 to 1% gate error, before any device run (about a minute) |
 | `scripts/cost_vs_size.py` | Gates per echo against classical memory, for 9 to 100 spins (about 20 seconds) |
 | `scripts/make_slide_plots.py` | Slide figures (about 10 minutes) |
 | `scripts/make_synthetic.py` | Writes test curves from chosen values; refuses to overwrite a file without "synthetic" in its name |
 | `scripts/trotter_check.py` | How many time steps the circuit needs, and how many shots per point (about 3 minutes) |
 | `scripts/noise_budget.py` | What a noisy device would report for toluene's early echo times (about 11 minutes) |
 
-`specs/toy3.yaml` is a second 3-spin toy with placeholder physics, used for fast tests. `data/toluene_curves.csv` holds the paper's measured curves, `data/*_synthetic*.csv` are generated ones, `data/qbraid_*` and `data/toy3_hw_device_*` hold each device run's job IDs, raw counts and curves, and `plots/` holds the latest output of each script.
+`specs/toy3.yaml` is a second 3-spin toy with placeholder physics, used for fast tests, and `specs/acetylene_hw.yaml` is the acetylene molecule. `data/toluene_curves.csv` holds the paper's measured curves, `data/*_synthetic*.csv` are generated ones, `data/qbraid_*`, `data/toy3_hw_device_*` and `data/acetylene_hw_device_*` hold each run's job IDs, raw counts and curves, and `plots/` holds the latest output of each script.
