@@ -20,19 +20,26 @@ Tested on Python 3.13 and 3.15.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-**Tests** (about 3 minutes; one of them fits the paper's measured curves and checks the result against 2.47 ± 0.01 Å):
+### 1. Tests (about 3 minutes)
 
 ```bash
 .venv/bin/pytest -q
 ```
 
-They end with `66 passed`.
+Ends with `66 passed`. They check that:
 
-**The toluene fit** (about 2 minutes, since it runs the full nine-spin simulation about 70 times):
+- **the physics is right**: without the poke, the echo returns to exactly 1; doubling distances cuts couplings to an eighth (`test_toy.py`, `test_toluene.py`)
+- **the fit finds known answers**: it recovers a hidden distance from generated curves, and lands within 0.01 Å of the paper's 2.47 on its measured data (`test_toluene.py`, `test_acetylene.py`)
+- **the circuit matches the exact simulator**: within 0.001 on toluene, and the Qiskit and IonQ native-gate versions agree with it (`test_circuit.py`, `test_qiskit_export.py`, `test_noisy.py`)
+- **bad input fails loudly**: unknown spec keys and unbuilt settings are rejected (`test_spec.py`)
+
+### 2. The toluene fit (about 2 minutes)
 
 ```bash
 .venv/bin/python scripts/run_toluene.py
 ```
+
+Fits z_om to the paper's 45 measured echo points (`data/toluene_curves.csv`, from its Fig. S14), simulating all nine spins exactly at each guess.
 
 It prints the assumptions in force, then the fitted distance with its one-standard-deviation error and the loss (the summed squared gap between predicted and measured points):
 
@@ -42,9 +49,11 @@ fit: `ftol` termination condition is satisfied. (21 model evaluations)
   loss = 1.543e-01
 ```
 
-It then writes `plots/loss_vs_zom_measured.png` (one sharp minimum means the data pin z_om down) and `plots/predicted_vs_measured.png` (fitted curves over the data).
+The paper's own fit is 2.47 ± 0.01 Å. The script then writes `plots/loss_vs_zom_measured.png` (one sharp minimum means the data pin z_om down) and `plots/predicted_vs_measured.png` (fitted curves over the data).
 
-**The IonQ result, refitted from the saved counts** (about 3 seconds, no qBraid account needed):
+### 3. The IonQ result from saved counts (about 3 seconds, no account needed)
+
+Refits acetylene's distance from the raw counts IonQ's simulator returned, kept in `data/`:
 
 ```bash
 .venv/bin/python scripts/run_qbraid.py fit --spec specs/acetylene_hw.yaml --device ionq:ionq:sim:simulator --noise-model forte-1 --native
@@ -56,6 +65,8 @@ block   : corrected [0.96  0.851 0.577 0.26 ]  raw [0.96  0.851 0.577 0.26 ]  no
 trotter : corrected [0.873 0.641 0.305]  raw [0.45  0.232 0.077]  no-poke [0.516 0.362 0.252]
           d_hh = 3.360 +- 0.008 (hidden value 3.329)
 ```
+
+`block` is the matrix circuit, `trotter` the scalable one, and `corrected` is `raw` divided by `no-poke`.
 
 To submit fresh jobs instead, run `qbraid configure` with your own API key, then `scripts/run_qbraid.py submit` and `collect` (usage at the top of the script).
 
