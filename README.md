@@ -2,7 +2,7 @@
 
 Reads the shape of a toluene molecule from quantum echo data. It reproduces the toluene analysis in the Google and Berkeley OTOC paper ([arXiv 2510.19550](https://arxiv.org/html/2510.19550v1)) for the qBraid hackathon, Challenge 1.
 
-**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit on qBraid's cloud simulators, in 3-spin versions: an invented toy has run, including on IonQ's simulator with the noise of its Forte-1 machine, and acetylene, a real 3-spin molecule, is tested locally and staged for that simulator. No real quantum computer has run either yet.
+**Status, 2 Dec 2026.** From the paper's measured echo curves, the fit finds z_om = 2.48 ± 0.02 Å; the paper's own fit found 2.47 ± 0.01 Å. The paper settled most of our physics inputs, and 4 assumptions remain. The echo also runs as a quantum circuit on qBraid's cloud simulators, in 3-spin versions: an invented toy has run, including on IonQ's simulator with the noise of its Forte-1 machine, and acetylene, a real 3-spin molecule, has run there too and came back within 0.031 Å of its true hydrogen–hydrogen distance. No real quantum computer has run either yet.
 
 ## The problem
 
@@ -118,7 +118,19 @@ Before any device run, `scripts/local_noise_check.py` puts both builds through o
 
 ![Acetylene under the local noise model: raw Trotter points fall as noise grows, and dividing by the no-poke run brings them back near the exact curve](plots/local_noise_acetylene_hw.png)
 
-Block mode barely notices the noise. Trotter's raw signal collapses, but here the no-poke run keeps all its gates, so dividing by it recovers most of the signal. The bias that remains grows with the error rate, because noise shrinks the two runs by similar but not equal factors. The same batch is staged for IonQ's Forte-1 noise model in native gates, at 10,000 shots per circuit, for when the free quota resets at 00:00 UTC.
+Block mode barely notices the noise. Trotter's raw signal collapses, but here the no-poke run keeps all its gates, so dividing by it recovers most of the signal. The bias that remains grows with the error rate, because noise shrinks the two runs by similar but not equal factors.
+
+On 2 Dec the batch ran on IonQ's simulator with the Forte-1 noise model, in native gates at 10,000 shots per circuit. The full batch needs 104 jobs and the free quota allows 100 a day, so Trotter ran at 1.0, 1.5 and 2.0 ms only. Its 0.5 ms point sits near 1 whatever the distance, and a local refit gives the same distance with or without it.
+
+| Build | Corrected echo at 0.5 / 1.0 / 1.5 / 2.0 ms | Fitted distance (true 3.329 Å) |
+| --- | --- | --- |
+| Exact simulator | 0.988 / 0.876 / 0.595 / 0.268 | 3.329 Å |
+| Block (8 two-qubit gates on IonQ) | 0.960 / 0.851 / 0.577 / 0.260 | 3.314 ± 0.011 Å |
+| Trotter (56 to 104), divided by its no-poke run | not run / 0.873 / 0.641 / 0.305 | 3.360 ± 0.008 Å |
+
+![Acetylene on IonQ's Forte-1 noise model: Trotter's raw points fall far below the exact curve and dividing by the no-poke run brings them back; block mode sits just under it](plots/qbraid_acetylene_hw_ionq_ionq_sim_simulator_forte-1_native.png)
+
+At 2 ms Trotter's raw signal fell to 0.077 and its no-poke run to 0.252, so dividing one by the other brought the point back to 0.305, against an exact 0.268. The fit lands 0.031 Å high, close to the local model's 1% row. Block mode lands 0.015 Å low for another reason: its no-poke circuit has no two-qubit gates and returned exactly 1.000 on this simulator, so dividing by it changed nothing, and the loss from its 8 two-qubit gates, about 3% at every time, stayed in the curve.
 
 ### What larger molecules would cost
 
@@ -134,10 +146,11 @@ Block mode barely notices the noise. Trotter's raw signal collapses, but here th
 - **The fit agrees with the paper on its measured data.** From the paper's 45 measured points, the fit finds z_om = 2.48 ± 0.02 Å, against the paper's 2.47 ± 0.01 Å. Without any fitting, our echo also reproduces the paper's simplified model curves within 0.015 at all 50 points, and fitting those curves returns 2.455 Å.
 - **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
 - **Toluene is not practical on today's hardware.** At the first echo time the poke lowers the signal by about 2%, and an estimate made before today's physics update put the leftover device error at about a quarter of the dip, at 0.1% error per two-qubit gate. So toluene runs on emulators, and the toy is what goes to hardware.
-- **On IonQ's noise model, the short circuit recovers the distance and the scalable one does not yet.** Block mode gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
+- **For the toy, sent in standard gates that IonQ's compiler then simplified, the short circuit recovered the distance and the scalable one did not.** Block mode gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
 - **Our local noise model says the correction works once nothing cancels it.** For acetylene, block mode stays within 0.007 Å of the true 3.329 Å up to 1% error per two-qubit gate, and Trotter divided by its no-poke run within 0.041 Å.
+- **On IonQ's noise model, both builds give back acetylene's distance.** Block mode finds 3.314 ± 0.011 Å and Trotter, divided by its no-poke run, 3.360 ± 0.008 Å, against the true 3.329 Å. Trotter's raw signal at 2 ms was less than a third of the exact value, and the correction recovered it to within 0.04.
 
-Next: run acetylene on IonQ's noisy simulator in native gates at 10,000 shots once the free quota resets; then a real device, if the credits allow.
+Next: acetylene on a real IonQ device, if the credits allow.
 
 ## Other scripts and files
 
