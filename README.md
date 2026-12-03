@@ -138,6 +138,7 @@ At 2 ms the Trotter circuit's raw signal fell to 0.077, against an exact 0.268; 
 
 | Script | What it answers |
 | --- | --- |
+| `scripts/demo.sh` | A five-minute live demo of the three results, paced by pressing Enter; no internet or qBraid account needed |
 | `scripts/extract_paper_s14.py` | Reads the measured points and the paper's model curves from its vector figure |
 | `scripts/check_dq_model.py` | Checks our echo against the paper's simplified model, with no fitting (within 0.015 at all 50 points) |
 | `scripts/run_qbraid.py` | Runs a 3-spin molecule (`--spec`) on a qBraid device or locally, optionally in IonQ native gates (`--native`), and fits the distance |
