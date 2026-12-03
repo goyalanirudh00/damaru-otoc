@@ -84,20 +84,20 @@ Toluene is too big for today's hardware, so `specs/toy3_hw.yaml` defines a 3-spi
 
 `scripts/run_qbraid.py` sends the toy's echo to a qBraid device, collects the results and fits the hidden distance from them. Each point on the echo curve takes 16 circuits: the toy's 8 starting states, each run once with the poke and once without. A perfect device returns exactly 1 without the poke, so dividing the poked result by that run removes noise that hits both alike. The script builds the echo two ways:
 
-- **Trotter:** the time-step circuit, the version that would scale to larger molecules (32 to 104 two-qubit gates here).
-- **Block:** the exact echo as one 3-qubit matrix, which compiles to 6 to 10 two-qubit gates. Building that matrix needs the classical simulation first, so this only works for small molecules.
+- **Time-step (Trotter) circuit** (`--modes trotter`): the device itself steps the spins through time; this is the version that would scale to larger molecules (32 to 104 two-qubit gates here).
+- **Matrix circuit** (`--modes block`, labelled "block" in the plots): the exact echo as one 3-qubit matrix, which compiles to 6 to 10 two-qubit gates. Building that matrix needs the classical simulation first, so this only works for small molecules.
 
-All runs so far are on free simulators, with 1,000 shots per circuit:
+The toy's runs, all on free simulators at 1,000 shots per circuit:
 
-| Device | Block | Trotter |
+| Device | Matrix | Trotter |
 | --- | --- | --- |
 | Local, no noise | 3.496 ± 0.003 Å | 3.485 ± 0.005 Å |
 | qBraid `qir-sv`, no noise | 3.502 ± 0.017 Å | waiting on the daily quota |
 | IonQ simulator, Forte-1 noise | 3.520 ± 0.019 Å (3 of the 4 times) | 3.92 ± 0.48 Å |
 
-![Echo curves from IonQ's noise model: block mode sits on the exact curve, Trotter falls below it](plots/qbraid_ionq_ionq_sim_simulator_forte-1.png)
+![Echo curves from IonQ's noise model: the matrix circuit sits on the exact curve, Trotter falls below it](plots/qbraid_ionq_ionq_sim_simulator_forte-1.png)
 
-The short block circuits recover the distance under realistic noise and the long Trotter circuits do not. Part of the Trotter failure is the noise correction itself: IonQ's compiler cancelled the forward and backward halves of every no-poke run, so those runs returned 1.000 and never saw the gate noise. Circuits written in IonQ's native gates run as built (`engine/echo/ionq_native.py`). In a two-job test at 2.0 ms, the no-poke run then fell to 0.27 as it should, and the corrected echo came to 0.89 ± 0.15 against an exact 0.77.
+The short matrix circuits recover the distance under realistic noise and the long Trotter circuits do not. Part of the Trotter failure is the noise correction itself: IonQ's compiler cancelled the forward and backward halves of every no-poke run, so those runs returned 1.000 and never saw the gate noise. Circuits written in IonQ's native gates run as built (`engine/echo/ionq_native.py`). In a two-job test at 2.0 ms, the no-poke run then fell to 0.27 as it should, and the corrected echo came to 0.89 ± 0.15 against an exact 0.77.
 
 Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submits one job at a time and saves each job's ID at once, so a run cut short by the quota resumes where it stopped.
 
@@ -105,11 +105,11 @@ Each free simulator allows 100 jobs a day, reset at 00:00 UTC. The script submit
 
 The toy's triangle is invented, so `specs/acetylene_hw.yaml` swaps in a real molecule of the same size: acetylene, H–C≡C–H, with one carbon-13. The other carbon has no nuclear spin, so there are again 3 spins: the carbon-13 we read and two hydrogens 3.33 Å apart. It uses standard bond lengths and the paper's echo settings, so three inputs are our own choices: how strongly a liquid crystal would align it, the poke (a 90° turn of the far hydrogen), and two J couplings taken from the literature. As with the toy, a run is a quantum simulation of these spins, not a measurement of a sample; a device passes if it gives back the 3.329 Å put in.
 
-Its echo dips to 0.27 by 2 ms, where the toy's never fell below 0.61, and the Trotter circuit stays within 0.0015 of the exact answer with at most 128 two-qubit gates. A local dry run in IonQ's native gates, at 1,000 shots per circuit, gives 3.336 ± 0.007 Å from block mode and 3.336 ± 0.004 Å from Trotter.
+Its echo dips to 0.27 by 2 ms, where the toy's never fell below 0.61, and the Trotter circuit stays within 0.0015 of the exact answer with at most 128 two-qubit gates. A local dry run in IonQ's native gates, at 1,000 shots per circuit, gives 3.336 ± 0.007 Å from the matrix circuit and 3.336 ± 0.004 Å from Trotter.
 
 Before any device run, `scripts/local_noise_check.py` puts both builds through our own noise model at error rates from 0 to 1% per two-qubit gate:
 
-| Error per two-qubit gate | Block (7 two-qubit gates) | Trotter (32 to 128), divided by its no-poke run |
+| Error per two-qubit gate | Matrix circuit (7 two-qubit gates) | Trotter (32 to 128), divided by its no-poke run |
 | --- | --- | --- |
 | none | 3.329 Å | 3.330 Å |
 | 0.1% | 3.328 Å | 3.334 Å |
@@ -118,19 +118,19 @@ Before any device run, `scripts/local_noise_check.py` puts both builds through o
 
 ![Acetylene under the local noise model: raw Trotter points fall as noise grows, and dividing by the no-poke run brings them back near the exact curve](plots/local_noise_acetylene_hw.png)
 
-Block mode barely notices the noise. Trotter's raw signal collapses, but here the no-poke run keeps all its gates, so dividing by it recovers most of the signal. The bias that remains grows with the error rate, because noise shrinks the two runs by similar but not equal factors.
+The matrix circuit barely notices the noise. Trotter's raw signal collapses, but here the no-poke run keeps all its gates, so dividing by it recovers most of the signal. The bias that remains grows with the error rate, because noise shrinks the two runs by similar but not equal factors.
 
 On 2 Dec the batch ran on IonQ's simulator with the Forte-1 noise model, in native gates at 10,000 shots per circuit. The full batch needs 104 jobs and the free quota allows 100 a day, so Trotter ran at 1.0, 1.5 and 2.0 ms only. Its 0.5 ms point sits near 1 whatever the distance, and a local refit gives the same distance with or without it.
 
 | Build | Corrected echo at 0.5 / 1.0 / 1.5 / 2.0 ms | Fitted distance (true 3.329 Å) |
 | --- | --- | --- |
 | Exact simulator | 0.988 / 0.876 / 0.595 / 0.268 | 3.329 Å |
-| Block (8 two-qubit gates on IonQ) | 0.960 / 0.851 / 0.577 / 0.260 | 3.314 ± 0.011 Å |
+| Matrix circuit (8 two-qubit gates on IonQ) | 0.960 / 0.851 / 0.577 / 0.260 | 3.314 ± 0.011 Å |
 | Trotter (56 to 104), divided by its no-poke run | not run / 0.873 / 0.641 / 0.305 | 3.360 ± 0.008 Å |
 
-![Acetylene on IonQ's Forte-1 noise model: Trotter's raw points fall far below the exact curve and dividing by the no-poke run brings them back; block mode sits just under it](plots/qbraid_acetylene_hw_ionq_ionq_sim_simulator_forte-1_native.png)
+![Acetylene on IonQ's Forte-1 noise model: Trotter's raw points fall far below the exact curve and dividing by the no-poke run brings them back; the matrix circuit sits just under it](plots/qbraid_acetylene_hw_ionq_ionq_sim_simulator_forte-1_native.png)
 
-At 2 ms Trotter's raw signal fell to 0.077 and its no-poke run to 0.252, so dividing one by the other brought the point back to 0.305, against an exact 0.268. The fit lands 0.031 Å high, close to the local model's 1% row. Block mode lands 0.015 Å low for another reason: its no-poke circuit has no two-qubit gates and returned exactly 1.000 on this simulator, so dividing by it changed nothing, and the loss from its 8 two-qubit gates, about 3% at every time, stayed in the curve.
+At 2 ms Trotter's raw signal fell to 0.077 and its no-poke run to 0.252, so dividing one by the other brought the point back to 0.305, against an exact 0.268. The fit lands 0.031 Å high, close to the local model's 1% row. The matrix circuit lands 0.015 Å low for another reason: its no-poke circuit has no two-qubit gates and returned exactly 1.000 on this simulator, so dividing by it changed nothing, and the loss from its 8 two-qubit gates, about 3% at every time, stayed in the curve.
 
 ### What larger molecules would cost
 
@@ -146,9 +146,9 @@ At 2 ms Trotter's raw signal fell to 0.077 and its no-poke run to 0.252, so divi
 - **The fit agrees with the paper on its measured data.** From the paper's 45 measured points, the fit finds z_om = 2.48 ± 0.02 Å, against the paper's 2.47 ± 0.01 Å. Without any fitting, our echo also reproduces the paper's simplified model curves within 0.015 at all 50 points, and fitting those curves returns 2.455 Å.
 - **The model misses the late-time data, and so does the paper's.** Our fit misses the measured points by 0.059 on average; the paper's simplified model misses by 0.062. The paper's fuller simulations, which follow every pulse and the spread in pulse strength across the sample, cut that to 0.021, about twice the measurement noise. Letting S_xx and S_yy float would absorb some of this misfit, pulling them 15–80% from their measured values and z_om to 2.52 Å, so the fit holds them fixed.
 - **Toluene is not practical on today's hardware.** At the first echo time the poke lowers the signal by about 2%, and an estimate made before today's physics update put the leftover device error at about a quarter of the dip, at 0.1% error per two-qubit gate. So toluene runs on emulators, and the toy is what goes to hardware.
-- **For the toy, sent in standard gates that IonQ's compiler then simplified, the short circuit recovered the distance and the scalable one did not.** Block mode gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
-- **Our local noise model says the correction works once nothing cancels it.** For acetylene, block mode stays within 0.007 Å of the true 3.329 Å up to 1% error per two-qubit gate, and Trotter divided by its no-poke run within 0.041 Å.
-- **On IonQ's noise model, both builds give back acetylene's distance.** Block mode finds 3.314 ± 0.011 Å and Trotter, divided by its no-poke run, 3.360 ± 0.008 Å, against the true 3.329 Å. Trotter's raw signal at 2 ms was less than a third of the exact value, and the correction recovered it to within 0.04.
+- **For the toy, sent in standard gates that IonQ's compiler then simplified, the short circuit recovered the distance and the scalable one did not.** The matrix circuit gives 3.520 ± 0.019 Å for the hidden 3.5 Å; the Trotter circuit, with up to 104 two-qubit gates, gives 3.92 ± 0.48 Å.
+- **Our local noise model says the correction works once nothing cancels it.** For acetylene, the matrix circuit stays within 0.007 Å of the true 3.329 Å up to 1% error per two-qubit gate, and Trotter divided by its no-poke run within 0.041 Å.
+- **On IonQ's noise model, both builds give back acetylene's distance.** The matrix circuit finds 3.314 ± 0.011 Å and Trotter, divided by its no-poke run, 3.360 ± 0.008 Å, against the true 3.329 Å. Trotter's raw signal at 2 ms was less than a third of the exact value, and the correction recovered it to within 0.04.
 
 Next: acetylene on a real IonQ device, if the credits allow.
 
