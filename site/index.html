@@ -45,6 +45,10 @@ nav a.on{color:var(--text);border-bottom-color:var(--text)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .seg button{font:inherit;font-size:14px;font-weight:600;border:0;border-bottom:3px solid transparent;padding:9px 6px;min-height:44px;background:transparent;color:var(--text-2);cursor:pointer}
 .seg button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--s1)}
+.loop{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 0;padding:0}
+.loop li{font-size:13px;font-weight:600;line-height:1.25;color:var(--note);background:var(--bg);padding:7px 9px 8px;border-top:3px solid var(--line);transition:color .2s,border-color .2s}
+.loop li b{margin-right:5px;color:inherit}
+.loop li.on{color:var(--text);border-top-color:var(--s1)}
 .modecap{font-size:15px;color:var(--text);min-height:4.4em;margin:8px 0 0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .pair>div{background:var(--bg);padding:9px 11px}
@@ -184,7 +188,7 @@ nav a.pat{color:var(--s1)}
   <div class="card">
     <div class="seg" role="group" aria-label="Compare NMR and the echo">
       <button data-m="nmr" aria-pressed="true">What NMR sees</button>
-      <button data-m="echo" aria-pressed="false">What the echo reaches</button>
+      <button data-m="echo" aria-pressed="false">How the echo works</button>
     </div>
     <div class="mol rel" id="mol1"><svg viewBox="-4.1 -2.75 7.2 5.5"><g><g opacity="1"><line x1="1.39" y1="0" x2="2.47" y2="0" stroke="#f47230" stroke-width="0.225" stroke-linecap="round" opacity="1.00"></line><line x1="1.39" y1="0" x2="1.239" y2="-2.139" stroke="#f47230" stroke-width="0.027" stroke-linecap="round" opacity="0.38"></line><line x1="1.39" y1="0" x2="1.239" y2="2.139" stroke="#f47230" stroke-width="0.027" stroke-linecap="round" opacity="0.38"></line><line x1="1.39" y1="0" x2="-1.239" y2="-2.139" stroke="#f47230" stroke-width="0.029" stroke-linecap="round" opacity="0.39"></line><line x1="1.39" y1="0" x2="-1.239" y2="2.139" stroke="#f47230" stroke-width="0.029" stroke-linecap="round" opacity="0.39"></line><line x1="1.39" y1="0" x2="-3.263" y2="0" stroke="#f47230" stroke-width="0.027" stroke-linecap="round" opacity="0.37"></line><line x1="1.39" y1="0" x2="-3.263" y2="0.89" stroke="#f47230" stroke-width="0.027" stroke-linecap="round" opacity="0.37"></line><line x1="1.39" y1="0" x2="-3.263" y2="-0.89" stroke="#f47230" stroke-width="0.027" stroke-linecap="round" opacity="0.37"></line></g><g opacity="0"><circle cx="1.39" cy="0" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="2.47" cy="0" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="1.239" cy="-2.139" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="1.239" cy="2.139" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="-1.239" cy="-2.139" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="-1.239" cy="2.139" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="-3.263" cy="0" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="-3.263" cy="0.89" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="-3.263" cy="-0.89" r="0.2" fill="rgba(37,125,224,.4)" opacity="0"></circle><circle cx="1.39" cy="0" r="0.3" fill="none" stroke="#257de0" stroke-width="0.03" opacity="0"></circle></g></g><g><line class="bond" x1="-1.39" y1="0" x2="-0.695" y2="-1.204"></line><line class="bond" x1="-0.695" y1="-1.204" x2="0.695" y2="-1.204"></line><line class="bond" x1="0.695" y1="-1.204" x2="1.39" y2="0"></line><line class="bond" x1="1.39" y1="0" x2="0.695" y2="1.204"></line><line class="bond" x1="0.695" y1="1.204" x2="-0.695" y2="1.204"></line><line class="bond" x1="-0.695" y1="1.204" x2="-1.39" y2="0"></line><line class="bond" x1="-1.39" y1="0" x2="-2.9" y2="0"></line><line class="bond" x1="-0.695" y1="-1.204" x2="-1.239" y2="-2.139"></line><line class="bond" x1="0.695" y1="-1.204" x2="1.239" y2="-2.139"></line><line class="bond" x1="1.39" y1="0" x2="2.47" y2="0"></line><line class="bond" x1="0.695" y1="1.204" x2="1.239" y2="2.139"></line><line class="bond" x1="-0.695" y1="1.204" x2="-1.239" y2="2.139"></line><line class="bond" x1="-2.9" y1="0" x2="-3.263" y2="0"></line><line class="bond" x1="-2.9" y1="0" x2="-3.263" y2="0.89"></line><line class="bond" x1="-2.9" y1="0" x2="-3.263" y2="-0.89"></line></g><g><circle class="atomC" cx="-1.39" cy="0" r="0.17"></circle><circle class="atomC" cx="-0.695" cy="-1.204" r="0.17"></circle><circle class="atomC" cx="0.695" cy="-1.204" r="0.17"></circle><circle class="atomC" cx="0.695" cy="1.204" r="0.17"></circle><circle class="atomC" cx="-0.695" cy="1.204" r="0.17"></circle><circle class="atomC" cx="-2.9" cy="0" r="0.17"></circle><circle class="probe" cx="1.39" cy="0" r="0.26"></circle><circle class="atomH" cx="2.47" cy="0" r="0.2"></circle><circle class="atomH" cx="1.239" cy="-2.139" r="0.2"></circle><circle class="atomH" cx="1.239" cy="2.139" r="0.2"></circle><circle class="atomH" cx="-1.239" cy="-2.139" r="0.2"></circle><circle class="atomH" cx="-1.239" cy="2.139" r="0.2"></circle><circle class="atomH" cx="-3.263" cy="0" r="0.2" stroke="#7c8590"></circle><circle class="atomH" cx="-3.263" cy="0.89" r="0.2" stroke="#7c8590"></circle><circle class="atomH" cx="-3.263" cy="-0.89" r="0.2" stroke="#7c8590"></circle></g><g><text class="lbl" x="-3.263" y="-2.35" opacity="0"></text><circle cx="2.47" cy="0" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="1.239" cy="-2.139" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="1.239" cy="2.139" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="-1.239" cy="-2.139" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="-1.239" cy="2.139" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="-3.263" cy="0" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="-3.263" cy="0.89" r="0.45" fill="transparent" style="cursor:pointer"></circle><circle cx="-3.263" cy="-0.89" r="0.45" fill="transparent" style="cursor:pointer"></circle></g></svg><div class="tip" style="display: none;"></div></div>
 
@@ -197,17 +201,20 @@ nav a.pat{color:var(--s1)}
     </div>
 
     <div id="echoPanel">
-      <p class="modecap" id="echoCap"></p>
+      <ol class="loop" aria-label="The three steps of one echo">
+        <li><b>1</b>Spread forward</li><li><b>2</b>Nudge</li><li><b>3</b>Run backward</li>
+      </ol>
+      <p class="modecap" id="echoCap" aria-live="polite"></p>
       <div class="scrub">
         <button id="playBtn" aria-label="Play">▶</button>
-        <input type="range" id="tSlider" min="0" max="60" step="1" value="0" aria-label="Echo time">
+        <input type="range" id="tSlider" min="1" max="60" step="1" value="1" aria-label="Wait time">
       </div>
-      <div class="tread"><span>time <b class="num" id="tVal" style="color:var(--text)">0.00 ms</b></span><span>signal on far hydrogens <b class="num" id="farVal" style="color:var(--s1)">0.00</b></span></div>
-      <div class="chart rel" id="echoCurve"><svg viewBox="0 0 340 100"><line x1="28" x2="330" y1="63.111111111111114" y2="63.111111111111114" class="gridline"></line><text x="23" y="67.11111111111111" text-anchor="end">0.5</text><line x1="28" x2="330" y1="15.888888888888886" y2="15.888888888888886" class="gridline"></line><text x="23" y="19.888888888888886" text-anchor="end">1.0</text><text x="28" y="98" text-anchor="middle">0</text><text x="128.66666666666666" y="98" text-anchor="middle">1</text><text x="229.33333333333331" y="98" text-anchor="middle">2</text><text x="330" y="98" text-anchor="middle">3 ms</text><text x="28" y="8">echo that comes back</text><path d="M28.0,15.9L33.0,15.9L38.1,15.9L43.1,16.0L48.1,16.1L53.2,16.3L58.2,16.8L63.2,17.5L68.3,18.5L73.3,20.0L78.3,21.9L83.4,24.4L88.4,27.4L93.4,30.9L98.5,34.8L103.5,39.1L108.5,43.5L113.6,47.9L118.6,52.1L123.6,55.9L128.7,59.2L133.7,61.9L138.7,63.8L143.8,65.0L148.8,65.5L153.8,65.3L158.9,64.6L163.9,63.5L168.9,62.0L174.0,60.5L179.0,58.9L184.0,57.3L189.1,56.0L194.1,54.9L199.1,54.0L204.2,53.4L209.2,53.1L214.2,53.1L219.3,53.3L224.3,53.6L229.3,54.0L234.4,54.5L239.4,54.9L244.4,55.3L249.5,55.7L254.5,56.0L259.5,56.3L264.6,56.5L269.6,56.8L274.6,57.1L279.7,57.5L284.7,58.0L289.7,58.6L294.8,59.3L299.8,60.1L304.8,60.9L309.9,61.9L314.9,62.8L319.9,63.9L325.0,65.0L330.0,66.2" fill="none" stroke="#5d6570" stroke-width="1.2" opacity="0.45"></path><path fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"></path><circle r="5" fill="#257de0" stroke="#f4f5f7" stroke-width="2"></circle><text text-anchor="middle" font-weight="700" fill="#15181c"></text></svg></div>
-      <div class="small">Red glow: how much of the probe's signal has spread onto each nucleus. Curve: how much comes back if, at that moment, you nudge the far hydrogens and run time backward. Both from our simulator.</div>
+      <div class="tread"><span>wait time <b class="num" id="tVal" style="color:var(--text)">0.00 ms</b></span><span>echo back <b class="num" id="farVal" style="color:var(--s1)">–</b></span></div>
+      <div class="chart rel" id="echoCurve"></div>
+      <div class="small">Each dot is one run of the three steps at one wait time. Drag the slider to run any wait time yourself. The spread and the echo values come from our simulator; the backward motion is drawn to show the idea.</div>
     </div>
   </div>
-  <p>Google Quantum AI and UC Berkeley measured this echo, called an OTOC (out-of-time-order correlator), on toluene in 2025. How much of it comes back depends on the distances the signal crossed, so the echo carries the shape.</p>
+  <p>Google Quantum AI and UC Berkeley measured this echo, called an OTOC (out-of-time-order correlator), on toluene in 2025. The name comes from these steps: time runs forward, then backward, out of the usual order. How much of it comes back depends on the distances the signal crossed, so the echo carries the shape.</p>
   <a class="next" href="#s2">Next: work back from the echo to the shape</a>
 </section>
 
@@ -401,20 +408,21 @@ function screen1(D) {
   P.forEach(p => { const [x, y] = m.pt(p.name), f = p.hz / max;
     el("line", { x1: px, y1: py, x2: x, y2: y, stroke: css("--pull"), "stroke-width": (.025 + .2 * f).toFixed(3),
       "stroke-linecap": "round", opacity: (.3 + .7 * Math.sqrt(f)).toFixed(2) }, nmr); });
-  // echo layer: glows and an outgoing ring
+  // echo layer: glows, a ring that leaves and returns, nudge marks
   const echoG = el("g", {}, m.g.under);
   const glows = {};
   M.spins.forEach(n => { const [x, y] = m.pt(n); glows[n] = el("circle", { cx: x, cy: y, r: .2, fill: css("--s1-glow"), opacity: 0 }, echoG); });
   const ring = el("circle", { cx: px, cy: py, r: .3, fill: "none", stroke: css("--s1"), "stroke-width": .03, opacity: 0 }, echoG);
+  const kicks = far.map(n => { const [x, y] = m.pt(n); return el("circle", { cx: x, cy: y, r: .2, fill: "none", stroke: css("--text"), "stroke-width": .05, opacity: 0 }, m.g.over); });
   const hm = m.pt("HM1");
-  const farLbl = el("text", { class: "lbl", x: hm[0], y: -2.35 }, m.g.over);
+  const farLbl = el("text", { class: "lbl", x: hm[0], y: hm[1] - 1.45 }, m.g.over); farLbl.style.fill = css("--text");
+  const backLbl = el("text", { class: "lbl", x: px + .75, y: py - .5 }, m.g.over);
 
   // tap targets
   P.forEach(p => { const [x, y] = m.pt(p.name);
     const hit = el("circle", { cx: x, cy: y, r: .45, fill: "transparent", style: "cursor:pointer" }, m.g.over);
-    const say = () => { const k = +tS.value;
-      tip.show(x, y - .2, mode === "nmr" ? `${NICE[p.name]}: ${p.dist.toFixed(2)} Å, pull ${Math.round(p.hz).toLocaleString()} Hz`
-        : `${NICE[p.name]}, ${p.dist.toFixed(2)} Å: signal ${S.w[k][idx(p.name)].toFixed(2)}`, m.s); };
+    const say = () => tip.show(x, y - .2, mode === "nmr" ? `${NICE[p.name]}: ${p.dist.toFixed(2)} Å, pull ${Math.round(p.hz).toLocaleString()} Hz`
+        : `${NICE[p.name]}, ${p.dist.toFixed(2)} Å from the probe`, m.s);
     hit.addEventListener("pointerenter", say); hit.addEventListener("click", say); hit.addEventListener("pointerleave", () => tip.hide()); });
 
   const near = P[0], farP = P[P.length - 1];
@@ -423,69 +431,101 @@ function screen1(D) {
   document.getElementById("pullFar").textContent = Math.round(farP.hz) + " Hz";
   document.getElementById("distFar").textContent = farP.dist.toFixed(2) + " Å, " + Math.round(near.hz / farP.hz) + "× weaker";
 
-  // echo curve with a moving cursor
+  // the curve, built one dot per loop
   const cHost = document.getElementById("echoCurve");
-  const W = 340, H = 100, L = 28, R = 10, Tp = 14, B = 18;
-  const x = lin(0, S.t[S.t.length - 1], L, W - R), y = lin(0.3, 1.02, H - B, Tp);
+  const W = 340, H = 130, L = 30, R = 12, Tp = 20, B = 20, TMAX = S.t[S.t.length - 1];
+  const x = lin(0, TMAX, L, W - R), y = lin(0.3, 1.02, H - B, Tp);
   const cs = svg(cHost, [0, 0, W, H]);
   [.5, 1].forEach(v => { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "gridline" }, cs);
-    el("text", { x: L - 5, y: y(v) + 4, "text-anchor": "end" }, cs).textContent = v.toFixed(1); });
-  [0, 1, 2, 3].forEach(v => el("text", { x: x(v), y: H - 2, "text-anchor": "middle" }, cs).textContent = v + (v === 3 ? " ms" : ""));
-  el("text", { x: L, y: 8 }, cs).textContent = "echo that comes back";
-  el("path", { d: S.t.map((t, i) => (i ? "L" : "M") + x(t).toFixed(1) + "," + y(S.F[i]).toFixed(1)).join(""), fill: "none", stroke: css("--text-2"), "stroke-width": 1.2, opacity: .45 }, cs);
-  const done = el("path", { fill: "none", stroke: css("--text"), "stroke-width": 2.5, "stroke-linejoin": "round" }, cs);
-  const cur = el("circle", { r: 5, fill: css("--s1"), stroke: css("--surface-2"), "stroke-width": 2 }, cs);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, cs).textContent = v.toFixed(1); });
+  [0, 1, 2, 3].forEach(v => el("text", { x: x(v), y: H - 4, "text-anchor": "middle" }, cs).textContent = v + (v === 3 ? " ms" : ""));
+  el("text", { x: L, y: 9 }, cs).textContent = "echo back (1.0 = all of it)";
+  el("path", { d: S.t.map((t, i) => (i ? "L" : "M") + x(t).toFixed(1) + "," + y(S.F[i]).toFixed(1)).join(""), fill: "none", stroke: css("--note"), "stroke-width": 1.2, "stroke-dasharray": "3 3", opacity: .5 }, cs);
+  const guide = el("line", { y1: Tp - 6, y2: H - B, stroke: css("--text"), "stroke-width": 1, opacity: 0 }, cs);
+  const dotsG = el("g", {}, cs);
   const curLbl = el("text", { "text-anchor": "middle", "font-weight": 700 }, cs); curLbl.setAttribute("fill", css("--text"));
+  const dots = {};
+  function addDot(k) {
+    const cx = x(S.t[k]), cy = y(S.F[k]);
+    if (!dots[k]) dots[k] = el("circle", { cx, cy, r: 4.5, fill: css("--s1"), stroke: css("--surface-2"), "stroke-width": 2 }, dotsG);
+    curLbl.setAttribute("x", Math.min(W - R - 10, Math.max(L + 14, cx))); curLbl.setAttribute("y", cy + (S.F[k] > .9 ? 18 : -10)); curLbl.textContent = S.F[k].toFixed(2);
+  }
+  function clearDots() { Object.values(dots).forEach(d => d.remove()); for (const k in dots) delete dots[k]; curLbl.textContent = ""; }
 
-  function caption(t, wf, F) {
-    if (t < .1) return "The signal starts on the carbon-13 probe. Press play or drag time.";
-    if (wf < .05) return "It spreads along the strongest pull first, onto the nearest hydrogen. The far end has not felt it yet.";
-    if (wf < .25) return "Now it reaches the methyl hydrogens 4.8 Å away: the ones whose NMR pull is 90 times weaker.";
-    return `The far hydrogens hold ${wf.toFixed(2)} of the signal. Nudge them and run time backward, and only ${F.toFixed(2)} of the echo returns. The missing part is the far atoms' fingerprint.`;
+  // drawing one moment of the loop
+  const items = [...document.querySelectorAll(".loop li")];
+  const tVal = document.getElementById("tVal"), fVal = document.getElementById("farVal");
+  const stage = s => items.forEach((li, i) => li.classList.toggle("on", i === s));
+  const rmax = t => .3 + 4.4 * Math.min(1, t / 1.25);
+  function glow(val) { M.spins.forEach(n => { const v = n === M.probe ? .5 : val(idx(n));
+    glows[n].setAttribute("r", (.2 + .8 * v).toFixed(3)); glows[n].setAttribute("opacity", Math.min(1, v * 1.4).toFixed(3)); }); }
+  function farStroke(on) { far.forEach(n => m.atoms[n].setAttribute("stroke", on ? css("--text") : css("--atom-c"))); }
+  function reset(k) {
+    kicks.forEach(c => c.setAttribute("opacity", 0)); farStroke(false); farLbl.textContent = ""; backLbl.textContent = "";
+    ring.setAttribute("opacity", 0); glow(() => 0);
+    tVal.textContent = S.t[k].toFixed(2) + " ms"; fVal.textContent = "–";
+    guide.setAttribute("x1", x(S.t[k])); guide.setAttribute("x2", x(S.t[k])); guide.setAttribute("opacity", .35);
   }
-  function setT(k) {
-    const w = S.w[k], wf = w[idx("HM1")], t = S.t[k], F = S.F[k];
-    M.spins.forEach(n => { const v = w[idx(n)] * (n === M.probe ? .5 : 1);
-      glows[n].setAttribute("r", (.2 + .8 * v).toFixed(3)); glows[n].setAttribute("opacity", Math.min(1, v * 1.4).toFixed(3)); });
-    far.forEach(n => m.atoms[n].setAttribute("stroke", wf > .05 ? css("--s1") : css("--atom-c")));
-    ring.setAttribute("r", (.3 + 4.4 * Math.min(1, t / 1.25)).toFixed(3));
-    ring.setAttribute("opacity", t > 0 && t < 1.25 ? (.8 * (1 - t / 1.25)).toFixed(3) : 0);
-    done.setAttribute("d", S.t.slice(0, k + 1).map((tt, i) => (i ? "L" : "M") + x(tt).toFixed(1) + "," + y(S.F[i]).toFixed(1)).join(""));
-    cur.setAttribute("cx", x(t)); cur.setAttribute("cy", y(F));
-    curLbl.setAttribute("x", Math.min(W - 24, Math.max(L + 18, x(t)))); curLbl.setAttribute("y", y(F) - 9); curLbl.textContent = F.toFixed(2);
-    document.getElementById("tVal").textContent = t.toFixed(2) + " ms";
-    document.getElementById("farVal").textContent = wf.toFixed(2);
-    farLbl.textContent = wf > .05 ? "reached" : "";
-    cap.textContent = caption(t, wf, F);
-  }
-  let raf = 0, playing = false;
+  const fmt = v => v.toFixed(2);
+  const CAP = {
+    0: t => `<b>1. Spread forward.</b> Let the molecule run for ${fmt(t)} ms. The signal leaves the carbon-13 probe (red) and spreads to other nuclei along their pulls.`,
+    1: (t, wf) => `<b>2. Nudge.</b> Give the far methyl hydrogens a small kick. ` + (wf > .05 ? "The signal has reached them, so the kick disturbs it." : "The signal has not reached them yet, so the kick barely matters."),
+    2: (t, wf, F) => `<b>3. Run backward.</b> Reverse the molecule's motion for ${fmt(t)} ms. Without the nudge, all of the signal would return to the probe. With it, <b>${fmt(F)}</b> returns. That is one dot on the curve.`,
+    done: "Short waits: the signal hasn't reached the far hydrogens, so almost all of it returns. Longer waits: it has, and less returns. When the dip comes depends on how far away they are. That is how the echo carries the shape."
+  };
   const btn = document.getElementById("playBtn");
-  const END = S.t.findIndex(t => t >= 1.25);
-  function stop() { playing = false; cancelAnimationFrame(raf); btn.textContent = "▶"; }
-  function play() {
-    if (playing) return stop();
-    if (+tS.value >= END) tS.value = 0;
-    playing = true; btn.textContent = "❚❚";
-    if (reduce) { tS.value = END; setT(END); return stop(); }
-    let last = performance.now();
-    const step = now => { if (!playing) return;
-      if (now - last > 120) { last = now; const k = +tS.value + 1; tS.value = k; setT(k); if (k >= END) return stop(); }
-      raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
+  let token = 0, playing = false;
+  function anim(ms, f, tok) { return new Promise(res => {
+    if (reduce) { f(1); return res(); }
+    const t0 = performance.now();
+    const step = now => { if (tok !== token) return res(); const p = Math.min(1, (now - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step); }); }
+  async function runLoop(k, slow, tok) {
+    const t = S.t[k], F = S.F[k], w = S.w[k], wf = w[idx("HM1")], d = slow ? 1 : .55, R0 = rmax(t);
+    tS.value = k; reset(k);
+    stage(0); cap.innerHTML = CAP[0](t);
+    await anim(1300 * d, p => { const j = Math.round(k * p); glow(i => S.w[j][i]);
+      ring.setAttribute("r", (.3 + (R0 - .3) * p).toFixed(3)); ring.setAttribute("opacity", (.8 * (1 - p)).toFixed(3)); }, tok);
+    if (tok !== token) return false;
+    stage(1); cap.innerHTML = CAP[1](t, wf); farLbl.textContent = "nudge"; farStroke(true);
+    await anim(900 * d, p => kicks.forEach(c => { c.setAttribute("r", (.2 + .4 * p).toFixed(3)); c.setAttribute("opacity", (1 - p).toFixed(3)); }), tok);
+    if (tok !== token) return false;
+    stage(2); cap.innerHTML = CAP[2](t, wf, F);
+    await anim(1300 * d, p => { const j = Math.round(k * (1 - p));
+      glow(i => F * S.w[j][i] + (1 - F) * w[i]);
+      ring.setAttribute("r", (R0 - (R0 - .45) * p).toFixed(3)); ring.setAttribute("opacity", (.2 + .7 * F * p).toFixed(3));
+      ring.setAttribute("stroke-width", (.03 + .05 * F * p).toFixed(3)); }, tok);
+    if (tok !== token) return false;
+    backLbl.textContent = fmt(F) + " back"; fVal.textContent = fmt(F); addDot(k);
+    await anim(slow ? 1100 : 500, () => {}, tok);
+    return tok === token;
   }
-  btn.addEventListener("click", play);
-  tS.addEventListener("input", () => { stop(); setT(+tS.value); });
+  const SWEEP = [.25, .5, .75, 1, 1.25, 1.5, 2, 2.5, 3].map(t => S.t.findIndex(v => Math.abs(v - t) < 1e-6)).filter(k => k > 0);
+  function stop() { token++; playing = false; btn.textContent = "▶"; btn.setAttribute("aria-label", "Play"); }
+  async function sweep() {
+    if (playing) return stop();
+    stop(); const tok = token; playing = true; btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause");
+    clearDots();
+    for (let i = 0; i < SWEEP.length; i++) if (!(await runLoop(SWEEP[i], i < 2, tok))) return;
+    stop(); stage(-1); guide.setAttribute("opacity", 0); cap.innerHTML = CAP.done;
+  }
+  async function single(k) { stop(); const tok = token; await runLoop(k, false, tok); }
+  btn.addEventListener("click", sweep);
+  tS.addEventListener("input", () => { stop(); const k = +tS.value; reset(k); stage(0); cap.innerHTML = CAP[0](S.t[k]);
+    glow(i => S.w[k][i]); });
+  tS.addEventListener("change", () => single(+tS.value));
 
   const btns = [...document.querySelectorAll(".seg button")];
   function setMode(md) {
     mode = md; tip.hide();
     btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.m === md));
     nmr.setAttribute("opacity", md === "nmr" ? 1 : 0); echoG.setAttribute("opacity", md === "echo" ? 1 : 0);
-    farLbl.setAttribute("opacity", md === "echo" ? 1 : 0);
-    if (md === "nmr") far.forEach(n => m.atoms[n].setAttribute("stroke", css("--atom-c")));
+    farLbl.setAttribute("opacity", md === "echo" ? 1 : 0); backLbl.setAttribute("opacity", md === "echo" ? 1 : 0);
+    if (md === "nmr") farStroke(false);
     document.getElementById("nmrPanel").hidden = md !== "nmr";
     document.getElementById("echoPanel").hidden = md !== "echo";
-    if (md === "echo") { stop(); tS.value = 0; setT(0); setTimeout(play, 400); } else stop();
+    stop();
+    if (md === "echo") { reset(1); stage(0); cap.innerHTML = CAP[0](S.t[1]); clearDots(); setTimeout(() => { if (mode === "echo" && !playing) sweep(); }, 400); }
   }
   btns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.m)));
   setMode("nmr");
