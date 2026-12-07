@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified quantum control</title>
+<meta name="description" content="A check right before the quantum controller stops tampered programs from reaching the qubit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE explainer for a meetup crowd, read once on a phone
+   IDEA the speaker's architecture slide, redrawn flat, with our check marked on it
+   PICTURE the path from program to quantum chip, the check in signal red between the lab's computers and the controller
+   COLOUR Visual Explanation System: greyscale, signal red for the check and what it catches
+   TYPE Figtree, document scale (36 / 24 / 16 / 13)
+   LAYOUT one text column with wide figures; phone: same column, diagram turns vertical */
+:root{color-scheme:light;
+--ground:light-dark(#ffffff,#161616);--panel:light-dark(#f2f2f2,#242424);--rule:light-dark(#d9d9d9,#3a3a3a);--ink:light-dark(#464646,#ededed);--ink-secondary:light-dark(#595959,#c8c8c8);--annotation:light-dark(#7f7f7f,#9a9a9a);--annotation-ink:light-dark(#6b6b6b,#a3a3a3);--data-context:light-dark(#a5a5a5,#5a5a5a);--signal:light-dark(#da1f28,#f2464d);--signal-tint:light-dark(#e9abae,#7a2a2f);--on-signal:light-dark(#ffffff,#161616);--foil:light-dark(#2ba1bd,#3fb6d2);--foil-ink:light-dark(#1d7389,#4fc3dd);--foil-tint:light-dark(#79cadf,#2a6878);--on-foil:#161616;
+--font-sans:Figtree,"Proxima Nova",Avenir,"Helvetica Neue",Arial,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+--space-1:8px;--space-2:12px;--space-3:18px;--space-4:27px;--space-5:40px;--space-6:60px;--radius-none:0;--radius-tag:4px;--radius-dot:50%;--stroke-hairline:1px;--stroke-leader:1.5px;--stroke-axis:2px;--stroke-emphasis:4px}
+:root[data-theme=light]{color-scheme:light}
+.doc-title{font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.doc-claim{font-size:24px;line-height:1.25;font-weight:700}
+.doc-subhead{font-size:16px;line-height:1.4;font-weight:700}
+.doc-body{font-size:16px;line-height:1.55;font-weight:400}
+.doc-annotation{font-size:13px;line-height:1.4;font-style:italic}
+.doc-small{font-size:13px;line-height:1.45}
+.doc-label{font-size:11px;line-height:1.3;font-weight:600}
+.doc-code{font-family:var(--font-mono);font-size:14px;line-height:1.5}
+@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=IBM+Plex+Mono:wght@400;600&display=swap");
+
+/* Visual Explanation System. Values come from tokens.css; sizes from the .doc-* and .poster-* type classes. */
+
+/* ---------- Containers ---------- */
+
+.vx-doc {
+  --vx-measure: 40rem;
+  --vx-margin: 13rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-sizing: border-box;
+  padding-right: calc(var(--vx-margin) + var(--space-5));
+  max-width: calc(var(--vx-measure) + var(--vx-margin) + var(--space-5));
+}
+.vx-doc *, .vx-doc *::before, .vx-doc *::after { box-sizing: border-box; }
+.vx-doc :where(p, h1, h2, h3, ol, ul, figure, table, aside, section, header) { margin: 0; }
+.vx-doc > * + * { margin-top: var(--space-4); }
+.vx-doc > h2 { margin-top: var(--space-5); }
+.vx-doc > :is(h2, h3) + * { margin-top: var(--space-2); }
+.vx-doc > p + p { margin-top: var(--space-3); }
+.vx-doc--narrow { padding-right: 0; max-width: var(--vx-measure); }
+
+.vx-poster {
+  --space-1: var(--poster-space-1); --space-2: var(--poster-space-2); --space-3: var(--poster-space-3);
+  --space-4: var(--poster-space-4); --space-5: var(--poster-space-5); --space-6: var(--poster-space-6);
+  --stroke-hairline: var(--poster-stroke-hairline); --stroke-leader: var(--poster-stroke-leader);
+  --stroke-axis: var(--poster-stroke-axis); --stroke-emphasis: var(--poster-stroke-emphasis);
+  --radius-tag: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  padding: var(--space-6);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+.vx-poster *, .vx-poster *::before, .vx-poster *::after { box-sizing: border-box; }
+.vx-poster p, .vx-poster h1, .vx-poster h2, .vx-poster h3 { margin: 0; }
+.vx-poster .vx-callout { color: var(--annotation); }
+
+/* ---------- Titles ---------- */
+
+.vx-claim { color: var(--ink); font-family: var(--font-sans); max-width: 24ch; text-wrap: balance; }
+.vx-claim em { font-style: normal; color: var(--signal); }
+.vx-claim--section { max-width: none; }
+.vx-claim__num { color: var(--ink-secondary); font-weight: 400; margin-right: 0.4em; font-variant-numeric: tabular-nums; }
+.vx-kicker { color: var(--ink-secondary); margin: 0 0 var(--space-2); }
+.vx-byline { color: var(--ink-secondary); margin: var(--space-3) 0 0; }
+.vx-byline b { color: var(--ink); font-weight: 600; }
+
+/* ---------- GPS ---------- */
+
+.vx-gps { color: var(--ink); display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--space-5); font-family: var(--font-sans); }
+.vx-gps__col { border-top: var(--stroke-axis) solid var(--ink); padding-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+.vx-gps__label { color: var(--ink-secondary); margin: 0; }
+.vx-gps__col--solution .vx-gps__label { color: var(--signal); }
+.vx-gps__col p, .vx-gps__col h3 { margin: 0; }
+.vx-gps__col .vx-gps__text { color: var(--ink-secondary); }
+/* Stacked: the document form. Label column on the left, text on the right. */
+.vx-gps--stacked { grid-template-columns: 7em 1fr; gap: 0; border-top: var(--stroke-axis) solid var(--ink); }
+.vx-gps--stacked .vx-gps__col { display: contents; }
+.vx-gps--stacked .vx-gps__label, .vx-gps--stacked .vx-gps__col > :not(.vx-gps__label) { padding: var(--space-2) 0; border-bottom: var(--stroke-hairline) solid var(--rule); }
+.vx-gps--stacked .vx-gps__col > :not(.vx-gps__label) { grid-column: 2; }
+.vx-gps--stacked .vx-gps__col > :not(.vx-gps__label) ~ :not(.vx-gps__label) { border-bottom: 0; padding-top: 0; }
+.vx-gps--stacked .vx-gps__text { color: var(--ink); }
+
+/* ---------- Figures ---------- */
+
+.vx-figure { break-inside: avoid; }
+:where(.vx-figure, .vx-eq, .vx-steps, .vx-refs, .vx-claim) { margin: 0; }
+.vx-figure__title { color: var(--ink); margin: 0 0 var(--space-3); }
+.vx-figure__num { color: var(--ink-secondary); font-weight: 400; }
+.vx-figure__body { position: relative; }
+.vx-figure figcaption { color: var(--ink-secondary); margin-top: var(--space-2); max-width: 60ch; }
+.vx-figure figcaption b { color: var(--ink); font-weight: 600; }
+.vx-figure svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+
+/* SVG chart parts, shared by figures and diagrams */
+.vx-axis { stroke: var(--ink); stroke-width: var(--stroke-axis); fill: none; }
+.vx-grid { stroke: var(--rule); stroke-width: var(--stroke-hairline); fill: none; }
+.vx-mark { fill: var(--data-context); }
+.vx-mark--signal { fill: var(--signal); }
+.vx-mark--foil { fill: var(--foil); }
+.vx-line { stroke: var(--data-context); stroke-width: var(--stroke-leader); fill: none; }
+.vx-line--signal { stroke: var(--signal); stroke-width: var(--stroke-emphasis); }
+.vx-line--foil { stroke: var(--foil); stroke-width: var(--stroke-emphasis); }
+.vx-line--ref { stroke: var(--ink); stroke-dasharray: 6 5; }
+.vx-tick { fill: var(--ink-secondary); font-family: var(--font-sans); font-size: 11px; font-weight: 600; }
+.vx-svg-label { fill: var(--ink); font-family: var(--font-sans); font-size: 13px; font-weight: 600; }
+.vx-svg-label--signal { fill: var(--signal); }
+.vx-svg-label--foil { fill: var(--foil-ink); }
+.vx-svg-note { fill: var(--annotation-ink); font-family: var(--font-sans); font-size: 13px; font-style: italic; }
+.vx-svg-note--signal { fill: var(--signal); }
+
+/* ---------- Callouts and leader lines ---------- */
+
+.vx-callout { color: var(--annotation-ink); font-family: var(--font-sans); margin: 0; max-width: 18ch; }
+.vx-callout--signal, .vx-poster .vx-callout--signal { color: var(--signal); }
+.vx-callout--foil, .vx-poster .vx-callout--foil { color: var(--foil-ink); }
+.vx-leader { stroke: var(--annotation); stroke-width: var(--stroke-leader); fill: none; }
+.vx-leader--signal { stroke: var(--signal); }
+.vx-leader--foil { stroke: var(--foil); }
+.vx-leader-dot { fill: var(--annotation); }
+.vx-leader-dot--signal { fill: var(--signal); }
+.vx-leader-dot--foil { fill: var(--foil); }
+
+/* ---------- Horizontal bars ---------- */
+
+.vx-bars { color: var(--ink); display: grid; grid-template-columns: max-content 1fr; column-gap: var(--space-2); row-gap: var(--space-2); align-items: center; font-family: var(--font-sans); }
+.vx-bars__row { display: contents; }
+.vx-bars__label { color: var(--ink); text-align: right; }
+.vx-bars__track { height: var(--space-3); border-left: var(--stroke-axis) solid var(--ink); display: flex; align-items: center; }
+.vx-bars__bar { display: block; flex: none; height: 100%; width: calc(var(--v, 0.5) * (100% - 3.5em)); background: var(--data-context); }
+.vx-bars__value { color: var(--ink-secondary); font-variant-numeric: tabular-nums; margin-left: var(--space-1); white-space: nowrap; }
+.vx-bars__row--signal .vx-bars__bar { background: var(--signal); }
+.vx-bars__row--signal .vx-bars__value, .vx-bars__row--signal .vx-bars__label { color: var(--signal); font-weight: 700; }
+.vx-bars__row--tint .vx-bars__bar { background: var(--signal-tint); }
+.vx-bars__row--foil .vx-bars__bar { background: var(--foil); }
+.vx-bars__row--foil .vx-bars__value, .vx-bars__row--foil .vx-bars__label { color: var(--foil-ink); font-weight: 700; }
+
+/* ---------- Delta mark ---------- */
+
+.vx-delta { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-sans); font-weight: 700; font-variant-numeric: tabular-nums; }
+.vx-delta__sign { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; line-height: 1; border-radius: var(--radius-none); }
+.vx-delta--better { color: var(--foil-ink); }
+.vx-delta--better .vx-delta__sign { background: var(--foil); color: var(--on-foil); }
+.vx-delta--worse { color: var(--signal); }
+.vx-delta--worse .vx-delta__sign { background: var(--signal); color: var(--on-signal); }
+.vx-delta__word { font-weight: 400; color: var(--ink-secondary); }
+
+/* ---------- 2D table ---------- */
+
+.vx-table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); color: var(--ink); break-inside: avoid; }
+.vx-table th { text-align: left; font-weight: inherit; color: var(--annotation-ink); font-style: italic; padding: 0 var(--space-3) var(--space-1) 0; vertical-align: bottom; }
+.vx-table td { padding: var(--space-1) var(--space-3) var(--space-1) 0; border-top: var(--stroke-hairline) solid var(--rule); vertical-align: top; }
+.vx-table th[scope="row"] { vertical-align: top; padding-top: var(--space-1); border-top: var(--stroke-hairline) solid var(--rule); }
+.vx-table strong { color: var(--ink); font-weight: 700; }
+.vx-table code, .vx-doc code { font-family: var(--font-mono); font-size: 0.875em; }
+.vx-table .vx-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Design matrix: a factorial grid of conditions */
+.vx-matrix td { padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-left: var(--stroke-hairline) solid var(--rule); }
+.vx-matrix th[scope="col"] { padding-left: var(--space-2); }
+.vx-matrix__cond { display: block; font-weight: 600; color: var(--ink); }
+.vx-matrix__pred { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+.vx-matrix__bar { display: inline-block; height: 0.8em; width: calc(var(--v, 0.5) * 6em); background: var(--data-context); }
+.vx-matrix__cell--signal { background: var(--panel); }
+.vx-matrix__cell--signal .vx-matrix__bar { background: var(--signal); }
+.vx-matrix__cell--signal .vx-matrix__pred { color: var(--signal); font-weight: 700; }
+.vx-matrix__cell--foil .vx-matrix__bar { background: var(--foil); }
+.vx-matrix__cell--foil .vx-matrix__pred { color: var(--foil-ink); font-weight: 700; }
+
+/* ---------- Annotated equation ---------- */
+
+.vx-eq { position: relative; color: var(--ink); break-inside: avoid; }
+.vx-eq__math { font-size: 1.5em; color: var(--ink); }
+.vx-eq__math .katex-display { margin: 0; text-align: left; }
+.vx-eq__math .katex-display > .katex { text-align: left; }
+.vx-term--signal { color: var(--signal); }
+.vx-term--foil { color: var(--foil-ink); }
+.vx-term--ink { color: var(--ink); }
+.vx-eq__labels { list-style: none; padding: 0; margin: var(--space-2) 0 0; color: var(--annotation-ink); font-family: var(--font-sans); }
+.vx-eq__labels li { margin: 0 0 var(--space-1); }
+.vx-eq__labels li[data-tone="signal"] { color: var(--signal); }
+.vx-eq__labels li[data-tone="foil"] { color: var(--foil-ink); }
+.vx-eq.is-annotated .vx-eq__labels { position: static; margin: 0; }
+.vx-eq.is-annotated .vx-eq__labels li { position: absolute; margin: 0; max-width: 16em; }
+.vx-eq__svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.vx-eq .katex { color: inherit; }
+
+/* Chemistry inline: a reaction set by mhchem */
+.vx-rxn { color: var(--ink); font-size: 1.25em; }
+
+/* ---------- Step list ---------- */
+
+.vx-steps { list-style: none; padding: 0; counter-reset: vx-step; font-family: var(--font-sans); color: var(--ink); }
+.vx-steps > li { counter-increment: vx-step; display: grid; grid-template-columns: 2.25em minmax(0, 1fr) minmax(0, 12em); column-gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--stroke-hairline) solid var(--rule); break-inside: avoid; }
+.vx-steps > li::before { content: counter(vx-step); color: var(--ink-secondary); font-weight: 800; font-size: 1.5em; line-height: 1; font-variant-numeric: tabular-nums; }
+.vx-steps > li.is-key::before { color: var(--signal); }
+.vx-steps__title { font-weight: 700; margin: 0; }
+.vx-steps__body { grid-column: 2; margin: var(--space-1) 0 0; }
+.vx-steps__why { grid-column: 3; grid-row: 1 / span 2; color: var(--annotation-ink); font-style: italic; margin: 0; border-left: var(--stroke-leader) solid var(--annotation); padding-left: var(--space-2); }
+.vx-steps--simple > li { grid-template-columns: 2.25em minmax(0, 1fr); }
+.vx-steps .katex-display { margin: var(--space-1) 0 0; text-align: left; }
+.vx-steps .katex { font-size: 1.05em; }
+.vx-steps .katex-display > .katex { text-align: left; }
+
+/* ---------- Margin note ---------- */
+
+.vx-margin { float: right; clear: right; width: var(--vx-margin, 13rem); margin-right: calc(-1 * (var(--vx-margin, 13rem) + var(--space-5))); margin-top: 0.3em; color: var(--annotation-ink); font-style: italic; position: relative; }
+.vx-margin::before { content: ""; position: absolute; left: calc(-1 * var(--space-2)); top: 0.2em; bottom: 0.2em; border-left: var(--stroke-leader) solid var(--annotation); }
+.vx-margin--signal { color: var(--signal); }
+.vx-margin--signal::before { border-color: var(--signal); }
+.vx-doc--narrow .vx-margin { float: none; display: block; width: auto; margin: var(--space-2) 0 var(--space-2) var(--space-2); }
+
+/* ---------- Takeaway, tag, panel ---------- */
+
+.vx-takeaway { background: var(--panel); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; break-inside: avoid; color: var(--ink); }
+.vx-takeaway p { margin: 0; }
+.vx-takeaway .vx-tag { background: var(--ground); }
+.vx-tag { display: inline-block; background: var(--panel); color: var(--ink); border-radius: var(--radius-tag); padding: calc(var(--space-1) / 2) var(--space-2); font-family: var(--font-sans); }
+.vx-tag b { font-weight: 800; }
+.vx-panel { background: var(--panel); padding: var(--space-5); }
+
+/* ---------- References and credits ---------- */
+
+.vx-refs { list-style: none; counter-reset: vx-ref; padding: 0; border-top: var(--stroke-hairline) solid var(--rule); color: var(--ink-secondary); }
+.vx-refs > li { counter-increment: vx-ref; display: grid; grid-template-columns: 2em 1fr; padding-top: var(--space-1); }
+.vx-refs > li::before { content: "[" counter(vx-ref) "]"; color: var(--annotation-ink); font-variant-numeric: tabular-nums; }
+.vx-refs b { color: var(--ink); font-weight: 600; }
+.vx-cite { color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+
+.vx-credits { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); border-top: var(--stroke-hairline) solid var(--rule); padding-top: var(--space-3); font-family: var(--font-sans); color: var(--ink-secondary); }
+.vx-credits__role { color: var(--annotation-ink); font-weight: 400; font-style: italic; margin-right: var(--space-1); }
+.vx-credits__name { color: var(--ink); }
+.vx-credits__spacer { flex: 1; }
+
+/* ---------- Print ---------- */
+
+@media print {
+  .vx-doc { max-width: none; }
+  .vx-figure, .vx-table, .vx-eq, .vx-steps > li, .vx-takeaway { break-inside: avoid; }
+  .vx-doc h1, .vx-doc h2, .vx-doc h3, .vx-figure__title { break-after: avoid; }
+}
+
+/* Wide blocks run across the margin (declared last so they beat component margins) */
+.vx-doc .vx-wide { margin-right: calc(-1 * (var(--vx-margin) + var(--space-5))); }
+.vx-doc--narrow .vx-wide { margin-right: 0; }
+
+/* Preview helper: render at true size, then zoom down to fit a card */
+.vx-zoom { zoom: var(--vx-zoom, 0.4); }
+
+/* Print flow: nothing is cut across a page. Paragraphs, figures, equations, takeaways, step items
+   and table rows stay whole; headings and lead-in sentences stay with what follows; long tables
+   may break between rows and repeat their header. */
+@media print {
+  .vx-doc p, .vx-doc li { orphans: 3; widows: 3; }
+  .vx-doc p.doc-body, .vx-doc figure, .vx-doc svg, .vx-doc tr, .vx-doc .vx-gps,
+  .vx-doc div[data-display], .vx-doc .katex-display, .vx-doc .vx-margin { break-inside: avoid; }
+  .vx-doc .vx-steps__title { break-after: avoid; }
+  .vx-doc figcaption { break-before: avoid; }
+  .vx-doc p:has(+ .vx-figure), .vx-doc p:has(+ figure), .vx-doc p:has(+ .vx-eq),
+  .vx-doc p:has(+ table), .vx-doc p:has(+ .vx-steps), .vx-doc p:has(+ div[data-display]) { break-after: avoid; }
+  .vx-doc thead { display: table-header-group; }
+}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font-sans)}
+body{overflow-x:clip}
+.wrap{padding:clamp(28px,5vw,56px) max(5vw,16px,env(safe-area-inset-left,0px)) 60px;max-width:1040px;margin:0 auto}
+.vx-doc{--vx-measure:40rem;--vx-margin:13rem}
+.vx-doc>h2{margin-top:var(--space-6)}
+.vx-doc>*+*{margin-top:var(--space-4)}
+.vx-doc p.doc-body{line-height:1.6}
+.vx-figure figcaption{margin-top:var(--space-3)}
+.vx-takeaway{margin-top:var(--space-6)!important;padding:var(--space-5) var(--space-4)}
+.links{margin-top:var(--space-5)!important}
+.vx-wide{margin-right:calc(-1*(var(--vx-margin) + var(--space-5)))}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;overflow:visible}
+svg text{font-family:var(--font-sans);font-size:14px;fill:var(--ink)}
+svg .n{font-weight:700}
+svg .note{font-size:13px;font-style:italic;fill:var(--annotation-ink)}
+svg .sig{fill:var(--signal)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);margin-bottom:var(--space-2)}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3.5em}
+input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--signal);background:none}
+input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.fp td:nth-child(2){font-family:var(--font-mono);font-size:13px;overflow-wrap:anywhere}
+.fp td:last-child{white-space:nowrap;font-weight:700}
+.fp .hit{color:var(--signal)}
+.verdict{margin-top:var(--space-2)}
+.verdict b{color:var(--signal)}
+.verdict b.ok{color:var(--ink)}
+.cov td:nth-child(2){font-weight:700;white-space:nowrap}
+.cov .no{color:var(--signal)}
+.contact{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:var(--space-2)!important;font-size:14px}
+.contact a{color:var(--ink);font-weight:700;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4)}
+.links a{color:var(--ink);font-weight:600}
+a{color:var(--ink)}
+@media(max-width:900px){.vx-doc{padding-right:0;max-width:none}.vx-doc .vx-wide,.vx-doc>.vx-wide{margin-right:0;width:auto;max-width:100%}.vx-margin{float:none;display:block;width:auto;margin:0 0 var(--space-3) var(--space-2)}}
+@media(max-width:600px){.doc-title{font-size:30px}.doc-claim{font-size:21px}.vx-steps>li{grid-template-columns:2em minmax(0,1fr)}.vx-steps__why{grid-column:2;grid-row:auto;margin-top:var(--space-1)}.vx-gps--stacked{grid-template-columns:5.5em minmax(0,1fr)}.fp th:nth-child(2),.fp td:nth-child(2){display:none}.cov thead{display:none}.cov tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;border-top:1px solid var(--rule);padding:8px 0}.cov td,.cov th[scope=row]{border:0;padding:0}.cov th[scope=row]{grid-column:1/-1;font-style:normal;color:var(--ink);font-weight:600}}
+.back{margin:0 0 var(--space-2)}
+.back a{color:var(--ink);font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back doc-small"><a href="../">← Molecular echolocation (OTOC project)</a></p>
+<article class="vx-doc">
+ <header>
+  <p class="vx-kicker doc-label">Explainer · quantum computer security</p>
+  <h1 class="vx-claim doc-title">A check right before the controller <em>stops tampered programs</em> from reaching the qubit</h1>
+  <p class="vx-byline doc-small"><b>Anirudh Goyal</b> · provisional patent application filed</p>
+  <p class="doc-small contact"><a href="https://www.linkedin.com/in/goyalanirudh00/">Connect on LinkedIn</a><a href="https://anirudh-goyal-portfolio.com/">Portfolio</a></p>
+ </header>
+
+ <section class="vx-gps vx-gps--stacked" aria-label="Summary">
+  <div class="vx-gps__col"><p class="vx-gps__label doc-subhead">Goal</p><p class="vx-gps__text doc-body">A quantum computer should play exactly the program someone approved, tuned with the lab's current settings.</p></div>
+  <div class="vx-gps__col"><p class="vx-gps__label doc-subhead">Problem</p><p class="vx-gps__text doc-body">On its way to the hardware, a program passes through a compiler, cloud access and the lab's own servers. Any of them can make one pulse 3% stronger, and the results come out quietly wrong.</p></div>
+  <div class="vx-gps__col vx-gps__col--solution"><p class="vx-gps__label doc-subhead">Solution</p><p class="vx-gps__text doc-body">Check the exact pulses at the last step, right before the controller plays them. If they differ from what was approved, nothing plays.</p></div>
+ </section>
+
+ <h2 class="vx-claim vx-claim--section doc-claim">A program passes through five systems on its way to the qubit, and any of them can change it</h2>
+ <p class="doc-body"><span class="vx-margin doc-annotation">Calibration: the settings the lab measures for each qubit, often daily, such as how strong a pulse must be to flip it.</span>Qubits are steered by pulses: short bursts of microwave or laser light with a set strength, frequency and timing. A compiler turns your program into those pulses using the lab's calibration. The controller, a rack of electronics beside the chip, then plays them down the control lines.</p>
+ <figure class="vx-figure vx-wide">
+  <h3 class="vx-figure__title doc-subhead"><span class="vx-figure__num">Figure 1.</span> Our check sits between the lab's computers and the controller</h3>
+  <div class="vx-figure__body fig"><svg id="arch" role="img" aria-label="Path from program to quantum chip: program, compiler, cloud access, management server, our check, controller, control lines, quantum chip. Changes made before the check are caught; physical attacks on control lines and the chip are not covered."></svg></div>
+  <figcaption class="doc-small">Schematic. The path follows a threat map shown at qBraid Dev Day by Northwestern University's Computer Architecture and Security Lab.</figcaption>
+ </figure>
+
+ <h2 class="vx-claim vx-claim--section doc-claim">Today's checks miss a 3% change because they read the program, not the pulses</h2>
+ <p class="doc-body">A fingerprint, or hash, is a short code worked out from a piece of data. Change a single digit of the data and the code changes completely. Existing checks fingerprint the program as written, so a change made after compiling leaves their fingerprint untouched. Move the slider to see the difference.</p>
+ <figure class="vx-figure vx-wide">
+  <h3 class="vx-figure__title doc-subhead"><span class="vx-figure__num">Figure 2.</span> A slightly stronger pulse looks the same but gets a different fingerprint</h3>
+  <div class="ctl"><label for="pct">Change to pulse strength</label><input type="range" id="pct" min="-10" max="10" step="0.5" value="3"><output id="pctv" for="pct">+3%</output></div>
+  <div class="vx-figure__body fig" id="pulsebox" style="height:200px"><svg id="pulse" style="position:absolute;inset:0;height:100%" role="img" aria-label="Approved pulse in grey and the changed pulse in red, nearly overlapping"></svg></div>
+  <table class="vx-table fp doc-body" style="margin-top:var(--space-3)">
+   <thead><tr><th scope="col">Fingerprint of</th><th scope="col">Value</th><th scope="col">Compared with approved</th></tr></thead>
+   <tbody>
+    <tr><td>The program as written (today's checks)</td><td id="fpProg"></td><td id="fpProgR"></td></tr>
+    <tr><td>The pulses about to play (our check)</td><td id="fpPulse"></td><td id="fpPulseR"></td></tr>
+   </tbody>
+  </table>
+  <p class="doc-body verdict" id="verdict"></p>
+  <figcaption class="doc-small">Sample 40-nanosecond pulse. The fingerprints are real SHA-256 values, worked out in your browser.</figcaption>
+ </figure>
+
+ <h2 class="vx-claim vx-claim--section doc-claim">The check runs in four steps, and the third compares the exact pulses</h2>
+ <ol class="vx-steps doc-body">
+  <li><p class="vx-steps__title">Three parties sign off</p><p class="vx-steps__body">The program's writer, a reviewer, and the lab, which signs the calibration it considers current.</p><p class="vx-steps__why doc-annotation">No one person can push a change through alone.</p></li>
+  <li><p class="vx-steps__title">The lab's computers turn the program into pulses</p><p class="vx-steps__body">This is where tampering can happen, so nothing here is trusted.</p><p class="vx-steps__why doc-annotation">Compilers and servers are large, shared and often updated.</p></li>
+  <li class="is-key"><p class="vx-steps__title">A separate checker compares fingerprints</p><p class="vx-steps__body">It recompiles the approved program with the signed calibration, checks that the pulses it receives match exactly, then signs its approval.</p><p class="vx-steps__why doc-annotation">It checks what will actually play, on a machine the lab's servers cannot change.</p></li>
+  <li><p class="vx-steps__title">The controller checks once more as the pulses arrive</p><p class="vx-steps__body">It fingerprints the pulses as they land in its memory and plays them only if they match the signed approval.</p><p class="vx-steps__why doc-annotation">This closes the gap between the checker and the hardware.</p></li>
+ </ol>
+ <p class="doc-body">Each step also leaves a signed record that includes the fingerprint of the record before it. Anyone can later trace a result back to who approved it and which calibration it used, and an altered record breaks every link after it.</p>
+
+ <h2 class="vx-claim vx-claim--section doc-claim">It catches tampering on the lab's computers, but not on the cables or the chip</h2>
+ <table class="vx-table cov doc-body">
+  <thead><tr><th scope="col">Where the attack happens</th><th scope="col">Caught?</th><th scope="col">Why</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">The program, after approval</th><td>Yes</td><td>Its fingerprint no longer matches the approved one.</td></tr>
+   <tr><th scope="row">Compiler, cloud access or management server</th><td>Yes</td><td>The pulses they produce are checked before anything plays.</td></tr>
+   <tr><th scope="row">Out-of-date calibration</th><td>Yes</td><td>Only calibration the lab signed as current is accepted.</td></tr>
+   <tr><th scope="row">Software on the controller's host computer</th><td>Yes</td><td>The controller rechecks in its own firmware, which that software cannot write to.</td></tr>
+   <tr><th scope="row">Classical optimization, such as AI tuning agents</th><td>Partly</td><td>An agent's changes apply only after the lab signs them, and surprise test runs catch one that games its score.</td></tr>
+   <tr><th scope="row">Control lines and the quantum chip</th><td class="no">No</td><td>These attacks happen after the check and need physical security.</td></tr>
+  </tbody>
+ </table>
+
+ <aside class="vx-takeaway">
+  <span class="vx-tag doc-label"><b>Takeaway</b></span>
+  <p class="doc-claim">Check the pulses, not the program, at the last step before the hardware.</p>
+  <p class="doc-small">This assumes the checker and the controller's firmware are trustworthy. It does not protect the cables or the chip.</p>
+ </aside>
+
+ <p class="doc-body">Why I care: my <a href="../">molecular echolocation</a> project ran through qBraid on a simulated IonQ machine. Nothing today ties a result like that to the settings that produced it, and this would.</p>
+ <nav class="links doc-body" aria-label="Links"><a href="../">OTOC project</a><a href="https://www.linkedin.com/in/goyalanirudh00/">LinkedIn</a><a href="https://anirudh-goyal-portfolio.com/">Portfolio</a></nav>
+</article>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NODES=['Your program','Compiler','Cloud access','Management server','Controller','Control lines','Quantum chip'];
+const CHECK_AFTER=3;
+const arch=$('arch');
+function words(t,max){const w=t.split(' '),out=[];let l='';for(const x of w){if(l&&(l+' '+x).length>max){out.push(l);l=x}else l=l?l+' '+x:x}out.push(l);return out}
+function tx(x,y,lines,cls='',anchor='middle',lh=17){return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${lines.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${l}</tspan>`).join('')}</text>`}
+function drawArch(){
+ const W=arch.clientWidth;let s='';
+ if(W>=760){
+  const g=16,cw=10,bw=(W-6*g-cw-g)/7,y0=56,bh=60,H=196;
+  const xs=NODES.map((_,i)=>i*(bw+g)+(i>CHECK_AFTER?cw+g:0));
+  NODES.forEach((n,i)=>{const x=xs[i];
+   if(i)s+=`<line x1="${xs[i-1]+bw}" x2="${x}" y1="${y0+bh/2}" y2="${y0+bh/2}" stroke="var(--data-context)" stroke-width="2"/>`;
+   s+=`<rect x="${x}" y="${y0}" width="${bw}" height="${bh}" fill="var(--panel)" stroke="${i<=CHECK_AFTER?'var(--ink)':'var(--data-context)'}" stroke-width="1.5"/>`;
+   const ls=words(n,bw>110?14:11);s+=tx(x+bw/2,y0+bh/2+5-(ls.length-1)*8.5,ls,'n')});
+  const cx=xs[CHECK_AFTER]+bw+g;
+  s+=`<rect x="${cx}" y="${y0-10}" width="${cw}" height="${bh+20}" fill="var(--signal)"/>`;
+  // upstream bracket
+  const ux2=xs[CHECK_AFTER]+bw;
+  s+=`<path d="M0 ${y0-12}V${y0-22}H${ux2}V${y0-12}" fill="none" stroke="var(--signal)" stroke-width="2"/>`;
+  s+=tx(0,y0-32,['Changed anywhere here: caught'],'sig n','start');
+  // check callout below
+  s+=`<polyline points="${cx+cw/2},${y0+bh+12} ${cx+cw/2},${y0+bh+34}" fill="none" stroke="var(--signal)" stroke-width="1.5"/><circle cx="${cx+cw/2}" cy="${y0+bh+12}" r="2.5" fill="var(--signal)"/>`;
+  s+=tx(cx+cw/2,y0+bh+52,['Our check'],'sig n');
+  s+=tx(xs[4]+bw/2,y0+bh+24,['rechecks in','its firmware'],'note','middle',15);
+  // downstream bracket
+  const dx1=xs[5],dx2=xs[6]+bw;
+  s+=`<path d="M${dx1} ${y0+bh+12}V${y0+bh+22}H${dx2}V${y0+bh+12}" fill="none" stroke="var(--annotation)" stroke-width="1.5"/>`;
+  s+=tx((dx1+dx2)/2,y0+bh+42,['Physical attacks: not covered'],'note');
+  arch.setAttribute('height',H);arch.style.height=H+'px';
+ }else{
+  const bw=Math.min(190,W*0.5),bh=38,g=14,cgap=30,rx=bw+18;
+  const ys=NODES.map((_,i)=>i*(bh+g)+(i>CHECK_AFTER?cgap:0));
+  NODES.forEach((n,i)=>{const y=ys[i];
+   if(i)s+=`<line x1="${bw/2}" x2="${bw/2}" y1="${ys[i-1]+bh}" y2="${y}" stroke="var(--data-context)" stroke-width="2"/>`;
+   s+=`<rect x="0" y="${y}" width="${bw}" height="${bh}" fill="var(--panel)" stroke="${i<=CHECK_AFTER?'var(--ink)':'var(--data-context)'}" stroke-width="1.5"/>`;
+   s+=tx(bw/2,y+bh/2+5,[n],'n')});
+  const cy=ys[CHECK_AFTER]+bh+(g+cgap)/2-5;
+  s+=`<rect x="-6" y="${cy}" width="${bw+12}" height="10" fill="var(--signal)"/>`;
+  s+=tx(rx,cy+10,['Our check'],'sig n','start');
+  const uy2=ys[CHECK_AFTER]+bh;
+  s+=`<path d="M${bw+6} 0H${bw+12}V${uy2}H${bw+6}" fill="none" stroke="var(--signal)" stroke-width="2"/>`;
+  s+=tx(rx,uy2/2-8,words('Changed anywhere here: caught',Math.max(12,Math.floor((W-rx)/8))),'sig n','start');
+  s+=tx(rx,ys[4]+bh/2+5,['rechecks in firmware'],'note','start');
+  const dy1=ys[5],dy2=ys[6]+bh;
+  s+=`<path d="M${bw+6} ${dy1}H${bw+12}V${dy2}H${bw+6}" fill="none" stroke="var(--annotation)" stroke-width="1.5"/>`;
+  s+=tx(rx,(dy1+dy2)/2-4,words('Physical attacks: not covered',Math.max(12,Math.floor((W-rx)/7.5))),'note','start',15);
+  const H=dy2+4;arch.setAttribute('height',H);arch.style.height=H+'px';
+ }
+ arch.innerHTML=s;
+}
+const roA=new ResizeObserver(drawArch);roA.observe(arch);
+
+// Figure 2
+const pct=$('pct'),ps=$('pulse');
+const PROGRAM='OPENQASM 3; qubit q; bit c; rx(pi/2) q; c = measure q;';
+const AMP=0.4121;
+const canon=o=>'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+JSON.stringify(o[k])).join(',')+'}';
+const pulse=k=>({line:'q0/drive',shape:'gaussian',dur_ns:40,sigma_ns:10,amp:+(AMP*k).toFixed(5),freq_ghz:4.98715,phase:0});
+async function H(str){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=[0x811c9dc5,0x01000193,0x9e3779b9,0x85ebca6b];for(let i=0;i<str.length;i++)h=h.map((x,j)=>Math.imul(x^str.charCodeAt(i),0x01000193+j*2)>>>0);return h.map(x=>x.toString(16).padStart(8,'0')).join('')}}
+const fmt=p=>(p>0?'+':'')+p+'%';
+let p=3,tok=0;
+function drawPulse(){
+ const W=ps.clientWidth,Ht=ps.clientHeight,L=4,R=4,T=34,B=24,top=AMP*1.12*1.12;
+ const x=t=>L+(W-L-R)*t/40,y=v=>T+(Ht-T-B)/2*(1-v/top);
+ const path=a=>{let d='';for(let i=0;i<=400;i++){const t=i/10,v=a*Math.exp(-(((t-20)/7)**2)/2)*Math.cos(2*Math.PI*0.2*t);d+=(i?'L':'M')+x(t).toFixed(1)+' '+y(v).toFixed(1)}return d};
+ const k=1+p/100,diff=p!==0;
+ const peakX=x(20),peakY=y(AMP*k);
+ let s=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)"/>`;
+ s+=`<path d="${path(AMP)}" fill="none" stroke="var(--data-context)" stroke-width="5" stroke-linejoin="round"/>`;
+ if(diff)s+=`<path d="${path(AMP*k)}" fill="none" stroke="var(--signal)" stroke-width="1.5"/>`;
+ const narrow=W<560,lx=narrow?L+2:Math.min(peakX+70,W-10);
+ s+=`<polyline points="${peakX+3},${peakY} ${narrow?peakX+3:lx-4},${T-14+4}" fill="none" stroke="${diff?'var(--signal)':'var(--annotation)'}" stroke-width="1.5"/><circle cx="${peakX}" cy="${peakY}" r="2.5" fill="${diff?'var(--signal)':'var(--annotation)'}"/>`;
+ s+=`<text x="${lx}" y="${T-14}" class="note${diff?' sig':''}" text-anchor="${!narrow&&lx>W-200?'end':'start'}">${diff?(narrow?`red: changed (${fmt(p)}), grey: approved`:`changed pulse (red, ${fmt(p)}) over the approved one (grey)`):'approved pulse, unchanged'}</text>`;
+ s+=`<text x="${L}" y="${Ht-4}" class="note">0 ns</text><text x="${W-R}" y="${Ht-4}" class="note" text-anchor="end">40 ns</text>`;
+ ps.innerHTML=s;
+}
+const roP=new ResizeObserver(drawPulse);roP.observe(ps);
+async function update(){
+ const t=++tok;p=+pct.value;$('pctv').textContent=fmt(p);drawPulse();
+ const [hp,ha,hc]=await Promise.all([H(PROGRAM),H(canon(pulse(1))),H(canon(pulse(1+p/100)))]);
+ if(t!==tok)return;
+ const diff=ha!==hc;
+ $('fpProg').textContent=hp.slice(0,16)+'…';$('fpProgR').textContent='Same';
+ $('fpPulse').textContent=hc.slice(0,16)+'…';
+ const r=$('fpPulseR');r.textContent=diff?'Different':'Same';r.className=diff?'hit':'';
+ $('verdict').innerHTML=diff?'Result: <b>not played</b>. The program check would have let this through.':'Result: <b class="ok">played</b>. Nothing was changed, so both fingerprints match.';
+}
+pct.addEventListener('input',update);
+update();
+}
+</script>
+</body>
+</html>
