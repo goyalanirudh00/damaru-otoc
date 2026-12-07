@@ -481,7 +481,7 @@ function screen1(D) {
     const step = now => { if (tok !== token) return res(); const p = Math.min(1, (now - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : res(); };
     requestAnimationFrame(step); }); }
   async function runLoop(k, slow, tok) {
-    const t = S.t[k], F = S.F[k], w = S.w[k], wf = w[idx("HM1")], d = slow ? .7 : .25, R0 = rmax(t);
+    const t = S.t[k], F = S.F[k], w = S.w[k], wf = w[idx("HM1")], d = slow ? .9 : .4, R0 = rmax(t);
     tS.value = k; reset(k);
     stage(0); cap.innerHTML = CAP[0](t);
     await anim(1300 * d, p => { const j = Math.round(k * p); glow(i => S.w[j][i]);
@@ -497,7 +497,7 @@ function screen1(D) {
       ring.setAttribute("stroke-width", (.03 + .05 * F * p).toFixed(3)); }, tok);
     if (tok !== token) return false;
     backLbl.textContent = fmt(F) + " back"; fVal.textContent = fmt(F); addDot(k);
-    await anim(slow ? 700 : 250, () => {}, tok);
+    await anim(slow ? 800 : 400, () => {}, tok);
     return tok === token;
   }
   const SWEEP = [.5, .75, 1, 1.25, 1.5, 2, 3].map(t => S.t.findIndex(v => Math.abs(v - t) < 1e-6)).filter(k => k > 0);
