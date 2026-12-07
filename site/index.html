@@ -481,7 +481,7 @@ function screen1(D) {
     const step = now => { if (tok !== token) return res(); const p = Math.min(1, (now - t0) / ms); f(p); p < 1 ? requestAnimationFrame(step) : res(); };
     requestAnimationFrame(step); }); }
   async function runLoop(k, slow, tok) {
-    const t = S.t[k], F = S.F[k], w = S.w[k], wf = w[idx("HM1")], d = slow ? 1 : .55, R0 = rmax(t);
+    const t = S.t[k], F = S.F[k], w = S.w[k], wf = w[idx("HM1")], d = slow ? .7 : .25, R0 = rmax(t);
     tS.value = k; reset(k);
     stage(0); cap.innerHTML = CAP[0](t);
     await anim(1300 * d, p => { const j = Math.round(k * p); glow(i => S.w[j][i]);
@@ -497,16 +497,16 @@ function screen1(D) {
       ring.setAttribute("stroke-width", (.03 + .05 * F * p).toFixed(3)); }, tok);
     if (tok !== token) return false;
     backLbl.textContent = fmt(F) + " back"; fVal.textContent = fmt(F); addDot(k);
-    await anim(slow ? 1100 : 500, () => {}, tok);
+    await anim(slow ? 700 : 250, () => {}, tok);
     return tok === token;
   }
-  const SWEEP = [.25, .5, .75, 1, 1.25, 1.5, 2, 2.5, 3].map(t => S.t.findIndex(v => Math.abs(v - t) < 1e-6)).filter(k => k > 0);
+  const SWEEP = [.5, .75, 1, 1.25, 1.5, 2, 3].map(t => S.t.findIndex(v => Math.abs(v - t) < 1e-6)).filter(k => k > 0);
   function stop() { token++; playing = false; btn.textContent = "▶"; btn.setAttribute("aria-label", "Play"); }
   async function sweep() {
     if (playing) return stop();
     stop(); const tok = token; playing = true; btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause");
     clearDots();
-    for (let i = 0; i < SWEEP.length; i++) if (!(await runLoop(SWEEP[i], i < 2, tok))) return;
+    for (let i = 0; i < SWEEP.length; i++) if (!(await runLoop(SWEEP[i], i < 1, tok))) return;
     stop(); stage(-1); guide.setAttribute("opacity", 0); cap.innerHTML = CAP.done;
   }
   async function single(k) { stop(); const tok = token; await runLoop(k, false, tok); }
